@@ -53,7 +53,7 @@ final class Share {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function fields( $fields, $post ) {
-		if ( ! Settings::is_hub() || ! is_array( $fields ) || ! $post instanceof WP_Post || ! current_user_can( 'upload_files' ) ) {
+		if ( ! Settings::is_hub() || ! is_array( $fields ) || ! $post instanceof WP_Post || ! Hub::can_share( (int) $post->ID ) ) {
 			return $fields;
 		}
 		$id     = (int) $post->ID;
@@ -96,11 +96,11 @@ final class Share {
 	 * @return array<string, mixed>
 	 */
 	public static function save_fields( $post, $attachment ) {
-		if ( ! Settings::is_hub() || ! is_array( $post ) || ! is_array( $attachment ) || ! array_key_exists( self::FIELD, $attachment ) || ! current_user_can( 'upload_files' ) ) {
+		if ( ! Settings::is_hub() || ! is_array( $post ) || ! is_array( $attachment ) || ! array_key_exists( self::FIELD, $attachment ) ) {
 			return $post;
 		}
 		$id = (int) ( $post['ID'] ?? 0 );
-		if ( $id <= 0 || ! current_user_can( 'edit_post', $id ) ) {
+		if ( $id <= 0 || ! Hub::can_share( $id ) ) {
 			return $post;
 		}
 		$want = '1' === (string) $attachment[ self::FIELD ];
@@ -119,7 +119,7 @@ final class Share {
 	 * @return array<string, string>
 	 */
 	public static function row_actions( $actions, $post ) {
-		if ( ! Settings::is_hub() || ! is_array( $actions ) || ! $post instanceof WP_Post || ! current_user_can( 'upload_files' ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+		if ( ! Settings::is_hub() || ! is_array( $actions ) || ! $post instanceof WP_Post || ! Hub::can_share( (int) $post->ID ) ) {
 			return $actions;
 		}
 		$id     = (int) $post->ID;
@@ -162,7 +162,7 @@ final class Share {
 		$id = absint( wp_unslash( $_GET['attachment_id'] ) );
 		// phpcs:enable
 		check_admin_referer( self::ACTION . '_' . $id );
-		if ( ! in_array( $do, array( 'share', 'unshare' ), true ) || ! current_user_can( 'upload_files' ) || ! current_user_can( 'edit_post', $id ) ) {
+		if ( ! in_array( $do, array( 'share', 'unshare' ), true ) || ! Hub::can_share( $id ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to change the sharing of this media item.', 'windrose-anchors' ), 403 );
 		}
 		$result = Hub::set_shared( $id, 'share' === $do );

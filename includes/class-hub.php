@@ -346,6 +346,18 @@ final class Hub {
 	}
 
 	/**
+	 * Whether the current user may share a hub item with the network, or stop sharing it: `upload_files` and
+	 * `edit_post` on that item, both checked on the hub. set_shared() checks nothing itself; its callers ask this.
+	 *
+	 * @param int $hub_id Attachment ID on the hub.
+	 * @param int $site   Hub site ID, 0 for the hub of the current site.
+	 * @return bool
+	 */
+	public static function can_share( int $hub_id, int $site = 0 ): bool {
+		return (bool) self::on_hub( static fn(): bool => 'attachment' === get_post_type( $hub_id ) && current_user_can( 'upload_files' ) && current_user_can( 'edit_post', $hub_id ), $site );
+	}
+
+	/**
 	 * Whether a hub item is shared (read on the hub).
 	 *
 	 * @param int $hub_id Attachment ID on the hub.

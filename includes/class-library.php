@@ -262,7 +262,7 @@ final class Library {
 		$done  = 0;
 		$kept  = 0;
 		foreach ( array_map( 'intval', (array) $ids ) as $id ) {
-			if ( 'attachment' !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) ) {
+			if ( ! Hub::can_share( $id ) ) {
 				continue;
 			}
 			if ( Hub::is_shared( $id ) === $share ) {

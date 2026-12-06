@@ -59,6 +59,37 @@ class ShareAndEditTest extends Anchors_TestCase {
 		$this->assertArrayNotHasKey( 'windrose_anchors_unshare', $actions );
 	}
 
+	public function test_an_author_shares_only_their_own_media(): void {
+		$author = self::factory()->user->create( array( 'role' => 'author' ) );
+		$own    = $this->hub_image( false, 'canola.jpg', array( 'post_author' => $author ) );
+		$other  = $this->hub_image( false );
+		wp_set_current_user( $author );
+
+		$this->assertTrue( Hub::can_share( $own ) );
+		$this->assertFalse( Hub::can_share( $other ), 'An author may upload files but not edit someone else\'s media.' );
+
+		$fields = apply_filters( 'attachment_fields_to_edit', array(), get_post( $other ) );
+		$this->assertArrayNotHasKey( 'windrose_anchors_share', $fields );
+		apply_filters( 'attachment_fields_to_save', array( 'ID' => $other ), array( 'windrose_anchors_share' => '1' ) );
+		$this->assertFalse( Hub::is_shared( $other ) );
+		$actions = apply_filters( 'media_row_actions', array(), get_post( $other ), false );
+		$this->assertArrayNotHasKey( 'windrose_anchors_share', $actions );
+		$location = apply_filters( 'handle_bulk_actions-upload', 'upload.php', 'windrose_anchors_share', array( $other, $own ) );
+		$this->assertIsString( $location );
+		$this->assertFalse( Hub::is_shared( $other ) );
+		$this->assertTrue( Hub::is_shared( $own ) );
+
+		// Asked from another site, the rights are those on the hub.
+		switch_to_blog( self::$fr );
+		$this->assertFalse( Hub::can_share( $other, get_main_site_id() ) );
+		// The Author has no role on this site: true only when the check runs on the hub.
+		$this->assertTrue( Hub::can_share( $own, get_main_site_id() ) );
+		restore_current_blog();
+		wp_set_current_user( self::$editor );
+		$this->assertTrue( Hub::can_share( $other ) );
+		$this->assertFalse( Hub::can_share( self::factory()->post->create() ), 'Only media items.' );
+	}
+
 	public function test_no_share_field_on_other_sites(): void {
 		switch_to_blog( self::$fr );
 		wp_set_current_user( self::$admin );

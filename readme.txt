@@ -4,7 +4,7 @@ Tags: multisite, media library, network media, shared media
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.6.3
+Stable tag: 0.6.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,9 @@ Uninstalling removes the list of allowed sites and the media hub settings. It ke
 Yes. I write the Windrose plugins and themes with Claude Code, Anthropic's AI coding assistant: I design each feature, test it on real sites and review every release, and every commit written with Claude says so. Independent reviews are welcome on GitHub.
 
 == Changelog ==
+
+= 0.6.4 =
+* Sharing: `Hub::can_share()` says whether the person may share a hub item (they may upload files and edit that item, on the hub). The attachment details, row actions and bulk actions use it, and the "Share with the network" box is shown only to people who may use it (before, an Author saw it on others' media, and saving it did nothing). Windrose Sabir's Copy uses the same check.
 
 = 0.6.3 =
 * Leave the hub: the addresses in the content are rewritten in one database statement per item, before the item changes; if the database refuses it, nothing changes for that item and it says so (before, the item was converted while its content still pointed to the hub). The free disk space is read only when items are ready to convert.
