@@ -31,7 +31,6 @@ final class Plugin {
 			add_action( 'admin_notices', array( __CLASS__, 'multisite_notice' ) );
 			return;
 		}
-		add_action( 'init', array( __CLASS__, 'load_textdomain' ) );
 		add_action( 'admin_init', array( __CLASS__, 'privacy_policy_content' ) );
 
 		Settings::init();
@@ -47,15 +46,6 @@ final class Plugin {
 		Network_Page::init();
 		Rest::init();
 		Admin::init();
-	}
-
-	/**
-	 * Loads translations.
-	 *
-	 * @return void
-	 */
-	public static function load_textdomain(): void {
-		load_plugin_textdomain( 'windrose-anchors', false, dirname( plugin_basename( WINDROSE_ANCHORS_FILE ) ) . '/languages' );
 	}
 
 	/**
