@@ -85,6 +85,24 @@ class DetectionTest extends Anchors_TestCase {
 		$this->assertSame( array_fill_keys( array( $nav, $trashed, $draft_only, $longer ), 0 ), $this->fr_uses( array( $nav, $trashed, $draft_only, $longer ) ) );
 	}
 
+	public function test_markers_count_on_tags_only(): void {
+		[ $typed, $quoted, $single ] = $this->fr_proxies( 3 );
+		// The marker typed in a text, in a caption, or inside another attribute's value.
+		$this->fr_post( '<!-- wp:paragraph --><p>Core writes wp-image-' . $typed . ' and wp-attachment-' . $typed . ' on pictures.</p><!-- /wp:paragraph --><p title="class=wp-image-' . $typed . '">x</p>' );
+		// A ">" in an attribute before the class, single quotes, other classes around.
+		$this->fr_post( '<p><img alt="5 > 3" class="alignleft wp-image-' . $quoted . ' size-full" src="u"/></p>' );
+		$this->fr_post( "<p><img src='u' class='wp-image-" . $single . "'></p>" );
+
+		$this->assertSame(
+			array(
+				$typed  => 0,
+				$quoted => 1,
+				$single => 1,
+			),
+			$this->fr_uses( array( $typed, $quoted, $single ) )
+		);
+	}
+
 	public function test_block_shapes(): void {
 		// %1$d is the item; each post refers to it once or not at all, as parse_blocks() would find it.
 		$cases = array(

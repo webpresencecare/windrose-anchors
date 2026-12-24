@@ -6,8 +6,10 @@
  */
 
 use Windrose\Anchors\Hub;
+use Windrose\Anchors\Media;
 use Windrose\Anchors\Proxy;
 use Windrose\Anchors\Settings;
+use Windrose\Anchors\Usage;
 
 /**
  * Proxy tests.
@@ -323,5 +325,171 @@ class ProxyTest extends Anchors_TestCase {
 			'https://media.example.org',
 			Hub::real_baseurl( 'https://media.example.org', 'https://exemple.fr/wp-content', 'https://exemple.fr', 'https://example.org' )
 		);
+	}
+
+	/**
+	 * An attachment on the French site whose meta, written by hand, names an item of another site.
+	 */
+	private function forged_on_fr( int $site, int $id ): int {
+		switch_to_blog( self::$fr );
+		$forged = wp_insert_attachment(
+			array(
+				'post_title'     => 'Forged',
+				'post_mime_type' => 'image/jpeg',
+				'post_status'    => 'inherit',
+				'meta_input'     => array(
+					Proxy::HUB_META  => $id,
+					Proxy::MSLS_META => array(
+						'blog' => $site,
+						'post' => $id,
+					),
+				),
+			),
+			false,
+			0,
+			true
+		);
+		restore_current_blog();
+		$this->assertIsInt( $forged );
+		$this->proxies[] = array( self::$fr, $forged );
+		return $forged;
+	}
+
+	/**
+	 * What the French site (or another one) shows of an attachment: the hub item, its address, its sizes, its
+	 * attachment details.
+	 */
+	private function shown_on_fr( int $attachment, ?int $site = null ): array {
+		switch_to_blog( $site ?? self::$fr );
+		$fields = Media::proxy_fields( array(), get_post( $attachment ) );
+		$shown  = array(
+			'item'    => Proxy::hub_item( $attachment ),
+			'url'     => (string) wp_get_attachment_url( $attachment ),
+			'meta'    => wp_get_attachment_metadata( $attachment ),
+			'file'    => (string) get_attached_file( $attachment ),
+			'details' => (string) $fields['windrose_anchors_network']['html'],
+		);
+		restore_current_blog();
+		return $shown;
+	}
+
+	public function test_meta_written_by_hand_shows_nothing_of_an_item_that_is_not_shared_with_the_site(): void {
+		$main_secret = $this->hub_image( false, 'canola.jpg', array( 'post_title' => 'Secret of the main site' ) );
+		$main_file   = wp_basename( (string) get_attached_file( $main_secret ) );
+		// The Arabic site is not a hub: nothing of it is network media, whatever its meta says.
+		switch_to_blog( self::$ar );
+		$ar_secret = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		wp_update_post(
+			array(
+				'ID'         => $ar_secret,
+				'post_title' => 'Secret of the Arabic site',
+			)
+		);
+		update_post_meta( $ar_secret, Hub::SHARED, '1' );
+		$ar_file = wp_basename( (string) get_attached_file( $ar_secret ) );
+		restore_current_blog();
+
+		$cases = array(
+			'not shared on the hub'    => array( $this->forged_on_fr( Settings::hub_id(), $main_secret ), 'Secret of the main site', $main_file ),
+			'a site that is not a hub' => array( $this->forged_on_fr( self::$ar, $ar_secret ), 'Secret of the Arabic site', $ar_file ),
+			'a site that is not there' => array( $this->forged_on_fr( 999999, $main_secret ), 'Secret of the main site', $main_file ),
+		);
+		foreach ( $cases as $case => [ $forged, $title, $file ] ) {
+			$shown = $this->shown_on_fr( $forged );
+			$this->assertNull( $shown['item'], $case );
+			$this->assertStringNotContainsString( $file, $shown['url'], $case );
+			$this->assertFalse( $shown['meta'], $case );
+			$this->assertSame( '', $shown['file'], $case );
+			$this->assertStringNotContainsString( $title, $shown['details'], $case );
+		}
+
+		// Once the hub shares the item, the same meta shows it, as for an item added from the Network tab.
+		$this->assertTrue( Hub::set_shared( $main_secret, true ) );
+		$shown = $this->shown_on_fr( $cases['not shared on the hub'][0] );
+		$this->assertSame( 'Secret of the main site', $shown['item']['title'] ?? '' );
+		$this->assertStringContainsString( $main_file, $shown['url'] );
+
+		switch_to_blog( self::$ar );
+		wp_delete_attachment( $ar_secret, true );
+		restore_current_blog();
+	}
+
+	public function test_meta_written_by_hand_shows_nothing_of_a_hidden_item_of_the_sites_own_hub(): void {
+		// Shared on the main site, but listed to nobody else: one attached to a draft, one private.
+		$draft   = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		$hidden  = $this->hub_image(
+			true,
+			'canola.jpg',
+			array(
+				'post_parent' => $draft,
+				'post_title'  => 'Unannounced product',
+			)
+		);
+		$private = $this->hub_image( true, 'canola.jpg', array( 'post_title' => 'Private scan' ) );
+		wp_update_post(
+			array(
+				'ID'          => $private,
+				'post_status' => 'private',
+			)
+		);
+		$this->assertTrue( Hub::is_shared( $hidden ) );
+		$this->assertTrue( Hub::is_shared( $private ) );
+
+		$forged = array(
+			'Unannounced product' => $this->forged_on_fr( Settings::hub_id(), $hidden ),
+			'Private scan'        => $this->forged_on_fr( Settings::hub_id(), $private ),
+		);
+		$check  = function ( string $when ) use ( $forged, $hidden, $private ): void {
+			foreach ( $forged as $title => $attachment ) {
+				$shown = $this->shown_on_fr( $attachment );
+				$this->assertNull( $shown['item'], "$title, $when" );
+				$this->assertFalse( $shown['meta'], "$title, $when" );
+				$this->assertSame( '', $shown['file'], "$title, $when" );
+				$this->assertStringNotContainsString( $title, $shown['details'], "$title, $when" );
+				switch_to_blog( self::$fr );
+				$this->assertWPError( Proxy::reset( $attachment ), "$title, $when: nothing to copy the title, alt text and caption from." );
+				restore_current_blog();
+			}
+			$this->assertSame( array(), Hub::usage( $hidden ), $when );
+			$this->assertSame( array(), Hub::usage( $private ), $when );
+		};
+		$check( 'as written' );
+
+		// "Repair usage records" does not turn the hand-written meta into a usage record.
+		$this->as_super_admin();
+		Usage::repair();
+		$check( 'after a repair' );
+
+		// Someone who may read the draft adds its image to the Arabic site: that network item shows it.
+		$legit = $this->proxy_on( self::$ar, $hidden, self::$editor );
+		$this->assertSame( array( self::$ar ), Hub::usage( $hidden ) );
+		$this->assertSame( 'Unannounced product', $this->shown_on_fr( $legit, self::$ar )['item']['title'] ?? '' );
+		$check_fr = $this->shown_on_fr( $forged['Unannounced product'] );
+		$this->assertNull( $check_fr['item'], 'The record names the Arabic site, not the French one.' );
+	}
+
+	public function test_a_network_item_without_usage_record_shows_what_its_own_hub_lists_to_everyone(): void {
+		// A site that was cloned or imported, or a record lost: the network item is there, the record is not.
+		$hub   = $this->hub_image();
+		$proxy = $this->proxy_on( self::$fr, $hub );
+		delete_post_meta( $hub, Hub::USAGE );
+		$this->assertSame( 'Canola field', $this->shown_on_fr( $proxy )['item']['title'] ?? '' );
+
+		// Attached to a draft meanwhile: hidden, until the record is there again or the post is published.
+		$draft = self::factory()->post->create( array( 'post_status' => 'draft' ) );
+		wp_update_post(
+			array(
+				'ID'          => $hub,
+				'post_parent' => $draft,
+			)
+		);
+		$this->assertNull( $this->shown_on_fr( $proxy )['item'] );
+		wp_publish_post( $draft );
+		$this->assertSame( 'Canola field', $this->shown_on_fr( $proxy )['item']['title'] ?? '' );
+
+		// "Repair usage records" writes the record for an item listed to everyone.
+		$this->as_super_admin();
+		$this->assertGreaterThanOrEqual( 1, Usage::repair() );
+		$this->assertSame( array( self::$fr ), Hub::usage( $hub ) );
 	}
 }

@@ -28,6 +28,11 @@
  * Each proxy keeps the hub it was made from (`_msls_linked['blog']`; the main site when missing), whatever hub the
  * site uses later: changing a site's hub, or making it a hub, never breaks the items it already holds.
  *
+ * The meta alone proves nothing (someone who can write protected meta on a site could point it anywhere), so a proxy
+ * shows a hub item only when the hub agrees (hub_item()): the item is shared there, and its usage record, kept on that
+ * hub, names this site. Without that record (out of date, or a site that was cloned or imported), only an item that
+ * this site's own hub lists to everyone. Anything else reads as a missing item.
+ *
  * @package Windrose\Anchors
  */
 
@@ -118,7 +123,8 @@ final class Proxy {
 	}
 
 	/**
-	 * The hub site a proxy was made from (stored on the proxy; the main site for items without it).
+	 * The hub site a proxy was made from (stored on the proxy; the main site for items without it). As stored, not
+	 * checked: only hub_item() says whether the proxy may show an item of that site.
 	 *
 	 * @param int $attachment_id Proxy ID on the current site.
 	 * @return int
@@ -130,14 +136,36 @@ final class Proxy {
 	}
 
 	/**
-	 * The hub item a proxy shows, or null.
+	 * The hub item a proxy shows, or null: when the attachment is not a proxy, when the item does not exist, and when
+	 * the proxy's meta names an item it has no right to show. The one place that reads a hub item for a proxy.
+	 *
+	 * A proxy may show an item that is shared on a site of this network and whose usage record names this site: the
+	 * record is written on the hub when the proxy is made (Proxy::create(), which asks who may see the item), so it
+	 * holds for this site's hub, for a hub the site used before, and for an item attached to a post not published
+	 * yet. Without the record, only what this site's own hub lists to everyone (Hub::is_listable()): not an item
+	 * attached to an unpublished post, not a private one, not an item of another hub.
 	 *
 	 * @param int $attachment_id Attachment ID on the current site.
 	 * @return array{site: int, id: int, mime: string, file: string, meta: array<string, mixed>|null, title: string, caption: string, description: string, alt: string, shared: bool, usage: list<int>}|null
 	 */
 	public static function hub_item( int $attachment_id ): ?array {
 		$hub_id = self::hub_of( $attachment_id );
-		return $hub_id > 0 ? Hub::item( $hub_id, self::hub_site_of( $attachment_id ) ) : null;
+		if ( $hub_id <= 0 ) {
+			return null;
+		}
+		$site     = self::hub_site_of( $attachment_id );
+		$hub_site = get_site( $site );
+		if ( ! $hub_site instanceof \WP_Site || get_current_network_id() !== (int) $hub_site->network_id ) {
+			return null;
+		}
+		$item = Hub::item( $hub_id, $site );
+		if ( null === $item || ! $item['shared'] ) {
+			return null;
+		}
+		if ( in_array( get_current_blog_id(), $item['usage'], true ) ) {
+			return $item;
+		}
+		return Settings::hub_id() === $site && Hub::is_listable( $hub_id, $site ) ? $item : null;
 	}
 
 	/**
@@ -383,16 +411,11 @@ final class Proxy {
 	 * @return string|false
 	 */
 	public static function filter_attached_file( $file, $attachment_id ) {
-		$hub_id = self::hub_of( (int) $attachment_id );
-		if ( $hub_id <= 0 ) {
-			return $file;
-		}
-		$site = self::hub_site_of( (int) $attachment_id );
-		$item = Hub::item( $hub_id, $site );
+		$item = self::hub_item( (int) $attachment_id );
 		if ( null === $item || '' === $item['file'] ) {
 			return $file;
 		}
-		return self::virtual_path( $hub_id, $item['file'], $site );
+		return self::virtual_path( $item['id'], $item['file'], $item['site'] );
 	}
 
 	/**
@@ -421,11 +444,12 @@ final class Proxy {
 	 */
 	public static function filter_srcset( $sources, $size_array, $image_src, $image_meta, $attachment_id ) {
 		unset( $size_array, $image_src, $image_meta );
-		if ( ! is_array( $sources ) || ! is_numeric( $attachment_id ) || self::hub_of( (int) $attachment_id ) <= 0 ) {
+		$item = is_array( $sources ) && is_numeric( $attachment_id ) ? self::hub_item( (int) $attachment_id ) : null;
+		if ( ! is_array( $sources ) || null === $item ) {
 			return $sources;
 		}
 		$local     = (string) preg_replace( '#^https?:#i', '', untrailingslashit( (string) wp_get_upload_dir()['baseurl'] ) );
-		$hub       = Hub::baseurl( self::hub_site_of( (int) $attachment_id ) );
+		$hub       = Hub::baseurl( $item['site'] );
 		$hub_plain = (string) preg_replace( '#^https?:#i', '', $hub );
 		foreach ( $sources as $width => $source ) {
 			if ( ! is_array( $source ) || ! is_string( $source['url'] ?? null ) ) {

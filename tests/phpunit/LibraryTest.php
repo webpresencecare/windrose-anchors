@@ -102,9 +102,20 @@ class LibraryTest extends Anchors_TestCase {
 		restore_current_blog();
 
 		$this->assertStringContainsString( '>Delete from this site</a>', $actions['delete'] );
-		$this->assertStringContainsString( 'href="post.php?action=delete&amp;post=' . $proxy . '&amp;_wpnonce=abc"', $actions['delete'] );
+		$link = new WP_HTML_Tag_Processor( $actions['delete'] );
+		$this->assertTrue( $link->next_tag( 'A' ) );
+		$this->assertSame( 'post.php?action=delete&post=' . $proxy . '&_wpnonce=abc', $link->get_attribute( 'href' ), 'Core\'s link and nonce.' );
 		$this->assertStringContainsString( 'The file stays on its media hub', html_entity_decode( $actions['delete'] ) );
 		$this->assertSame( $core( $local ), $untouched, 'Local media keeps core\'s link.' );
+
+		// The address is read as HTML: quotes and the order of the attributes do not matter.
+		switch_to_blog( self::$fr );
+		$other = apply_filters( 'media_row_actions', array( 'delete' => "<a class='submitdelete' data-note='a > b' href='post.php?action=delete&amp;post=" . $proxy . "&amp;_wpnonce=abc'>Delete Permanently</a>" ), get_post( $proxy ), false );
+		restore_current_blog();
+		$link = new WP_HTML_Tag_Processor( $other['delete'] );
+		$this->assertTrue( $link->next_tag( 'A' ) );
+		$this->assertSame( 'post.php?action=delete&post=' . $proxy . '&_wpnonce=abc', $link->get_attribute( 'href' ) );
+		$this->assertStringContainsString( '>Delete from this site</a>', $other['delete'] );
 		$this->assertSame( $core( $hub ), apply_filters( 'media_row_actions', $core( $hub ), get_post( $hub ), false ), 'Not on the main site.' );
 	}
 

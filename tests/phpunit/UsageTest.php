@@ -29,6 +29,39 @@ class UsageTest extends Anchors_TestCase {
 		return $rows[0];
 	}
 
+	public function test_a_network_item_naming_a_site_that_is_not_there(): void {
+		global $wpdb;
+		$hub = $this->hub_image();
+		switch_to_blog( self::$fr );
+		$stray = wp_insert_attachment(
+			array(
+				'post_title'     => 'Stray',
+				'post_mime_type' => 'image/jpeg',
+				'meta_input'     => array(
+					Proxy::HUB_META  => $hub,
+					Proxy::MSLS_META => array(
+						'blog' => 999999,
+						'post' => $hub,
+					),
+				),
+			),
+			false,
+			0,
+			true
+		);
+		restore_current_blog();
+		$this->assertIsInt( $stray );
+		$this->proxies[] = array( self::$fr, $stray );
+
+		$wpdb->last_error = '';
+		$report           = Usage::report();
+
+		$this->assertSame( '', $wpdb->last_error, 'No query on the tables of a site that does not exist.' );
+		$this->assertSame( array(), array_filter( $report['items'], static fn( array $row ): bool => 999999 === $row['site'] ) );
+		$this->assertContains( 'hub-missing', $this->proxy_row( $report, self::$fr, $stray )['notes'] );
+		$this->assertSame( array(), $this->item_row( $report, $hub )['sites'], 'The main site\'s item of the same ID is not used.' );
+	}
+
 	public function test_shared_items_sites_and_notes(): void {
 		$used   = $this->hub_image();
 		$unused = $this->hub_image();

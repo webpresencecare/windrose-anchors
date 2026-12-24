@@ -114,7 +114,9 @@ final class Hub {
 	}
 
 	/**
-	 * A hub attachment as other sites need it, or null when it does not exist.
+	 * A hub attachment as other sites need it, or null when it does not exist. Reads the site it is given: the caller
+	 * answers for that site and for what it shows of the item (Proxy::create() for this site's hub, Proxy::hub_item()
+	 * for a network item).
 	 *
 	 * @param int $hub_id Attachment ID on the hub.
 	 * @param int $site   Hub site ID, 0 for the hub of the current site.

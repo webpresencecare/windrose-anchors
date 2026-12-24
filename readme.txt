@@ -4,7 +4,7 @@ Tags: multisite, media library, network media, shared media
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.6.5
+Stable tag: 0.6.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,16 @@ Uninstalling removes the list of allowed sites and the media hub settings. It ke
 Yes. I write the Windrose plugins and themes with Claude Code, Anthropic's AI coding assistant: I design each feature, test it on real sites and review every release, and every commit written with Claude says so. Independent reviews are welcome on GitHub.
 
 == Changelog ==
+
+= 0.6.6 =
+* Security: a network item now shows an item of a media hub only when that hub agrees: the item is shared there and its usage record names the site (the record is written when the item is added to the site). Without the record, only an item that the site's own media hub lists to everyone. Before, what was stored on the network item was trusted as it was. "Repair usage records" no longer adds a site to the record of an item that is not shared, private or attached to a post not published yet.
+* After updating, look at Network admin, Windrose Anchors, Usage: a network item whose hub item is no longer shared, or whose usage record is out of date, can show no file. Share the item again, or use "Repair usage records"; the messages on the item and in Leave safely now say so.
+* Deleting a network item: only the files of its media hub item are protected now (and anything outside the site's own uploads folder). Other media deleted in the same request lose their files as usual; before, no file at all was deleted meanwhile, so files could be left behind. A media item linked to another site's item that has files of its own now loses them when it is deleted; the other site's files are kept, as before.
+* Deleting a network item: when the database refuses a deletion, or cache invalidation is suspended, the protection lasts until the end of the request, as before, but it now holds back only the media hub item's own files, and no longer keeps that item from being deleted on its own site.
+* Content: the placeholders the inserter leaves in content, and "not found in content" in Usage, are read with WordPress's block processor and HTML API instead of regular expressions. "wp-image--12" or "wp-image-12" typed in a text is no longer changed or counted; attributes written with single quotes, or holding a ">", are understood. A block is written again only when every other attribute reads back the same; an image block left without attributes is written as WordPress writes it, and a class attribute left empty is taken away.
+* Media Library: "Delete from this site" reads WordPress's own link with the HTML API.
+* Leave safely: the free disk space is read in the uploads folder of the sites that get the copies, no longer in the main site's. Usage: a network item that names a site which does not exist no longer makes the report read that site.
+* Code: the tests run on the newest WordPress release and on the nightly build.
 
 = 0.6.5 =
 * Code: translations load through WordPress's own loading (the plugin's Domain Path, WordPress 6.8 and later); the plugin no longer calls load_plugin_textdomain(). Nothing changes on sites.

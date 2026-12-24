@@ -351,13 +351,14 @@ final class Library {
 		if ( ! is_array( $actions ) || ! isset( $actions['delete'] ) || ! $post instanceof \WP_Post || Proxy::hub_of( (int) $post->ID ) <= 0 ) {
 			return $actions;
 		}
-		if ( ! preg_match( '/href="([^"]+)"/', $actions['delete'], $match ) ) {
+		$link = new \WP_HTML_Tag_Processor( (string) $actions['delete'] );
+		$href = $link->next_tag( array( 'tag_name' => 'A' ) ) ? $link->get_attribute( 'href' ) : null;
+		if ( ! is_string( $href ) || '' === $href ) {
 			return $actions;
 		}
 		$actions['delete'] = sprintf(
 			'<a href="%1$s" class="submitdelete aria-button-if-js" onclick="%2$s" aria-label="%3$s">%4$s</a>',
-			esc_attr( $match[1] ),
-			// Already escaped by core.
+			esc_url( $href ),
 			esc_attr( 'return window.confirm(' . wp_json_encode( self::delete_warning() ) . ');' ),
 			/* translators: %s: media item title. */
 			esc_attr( sprintf( __( 'Delete “%s” from this site', 'windrose-anchors' ), _draft_or_post_title( $post ) ) ),

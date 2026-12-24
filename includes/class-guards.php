@@ -2,11 +2,22 @@
 /**
  * Guards that keep the hubs' files safe.
  *
- * 1. **Deleting a proxy never deletes a hub file.** Two protections: the proxy's virtual path (see Proxy), and no file
- *    deletion at all while a proxy is being deleted: core deletes an attachment's files after `deleted_post`, so the
- *    guard starts on `delete_attachment` and ends on the `clean_post_cache` that follows `deleted_post` (an earlier
- *    `clean_post_cache`, for example from deleting the item's comments, does not end it). The same guard covers
- *    attachments linked to another site's attachment (`_msls_linked`).
+ * 1. **Deleting a proxy never deletes a hub file.** Two protections: the proxy's virtual path (see Proxy), and a guard
+ *    on the deletion itself. The same guard covers attachments linked to another site's attachment (`_msls_linked`).
+ *    - What it refuses: only the files of the hub item concerned (its file, original, sizes, other formats and backup
+ *      sizes, read from the hub's own metadata), and whatever the deletion aims at outside the site's own uploads
+ *      folder. Every other file deletion goes through: the item's own local files, other attachments deleted in the
+ *      same request.
+ *    - Where it starts: `delete_attachment`, the only place core announces an attachment deletion
+ *      (`wp_delete_attachment()`; `wp_delete_post()` hands attachments over to it before any hook of its own).
+ *    - Where it ends: core deletes the files after `deleted_post` and fires nothing afterwards but the
+ *      `clean_post_cache` of the deleted post. `clean_post_cache` also fires earlier in the same deletion (comment
+ *      counts) and anywhere else a post changes, so it ends the guard only once `deleted_post` ran for that attachment.
+ *    - When that end never comes (the database refuses the deletion, so `deleted_post` never fires; cache invalidation
+ *      is suspended, so `clean_post_cache` never fires), the guard stays until `shutdown`. It holds nothing else back
+ *      meanwhile, because it refuses only the files of the item it protects; and it ends as soon as that item itself
+ *      is deleted on its own site, whose files are then that deletion's to delete. Nothing cleverer is needed to tell
+ *      a deletion that has returned from one still running (a deletion inside another has its own guard and end).
  * 2. **A hub item that other sites use cannot be deleted, trashed or edited in the image editor** (on any hub, and on a
  *    former hub while its items are used): the capability is
  *    refused (no Delete links), `pre_delete_attachment` and `pre_trash_post` refuse, the REST API answers with the
@@ -34,11 +45,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Guards {
 
+	/** Metadata keys naming a file next to the attached file, as wp_delete_attachment_files() deletes them. */
+	private const COMPANIONS = array( 'thumb', 'original_image', 'source_image', 'animated_video', 'animated_video_poster' );
+
 	/**
-	 * Attachments being deleted under the guard: ID => hub ID (0 for MSLS links), hub site and whether `deleted_post`
-	 * ran.
+	 * Deletions under the guard, by "<site ID>:<attachment ID>".
 	 *
-	 * @var array<int, array{hub: int, site: int, deleted: bool}>
+	 * - `blog`: the site of the attachment being deleted;
+	 * - `hub`, `site`: the hub item it shows and its hub (0 for MSLS links), for the usage record;
+	 * - `sources`: the items whose files it protects, as "<site ID>:<attachment ID>";
+	 * - `files`: the paths the guard refuses to delete (as keys);
+	 * - `deleted`: whether `deleted_post` ran.
+	 *
+	 * @var array<string, array{blog: int, hub: int, site: int, sources: list<string>, files: array<string, true>, deleted: bool}>
 	 */
 	private static array $guarded = array();
 
@@ -52,6 +71,7 @@ final class Guards {
 		add_action( 'deleted_post', array( __CLASS__, 'row_deleted' ), 1 );
 		add_filter( 'wp_delete_file', array( __CLASS__, 'block_file_deletion' ), PHP_INT_MAX );
 		add_action( 'clean_post_cache', array( __CLASS__, 'end_guard' ), 1 );
+		add_action( 'shutdown', array( __CLASS__, 'end_all_guards' ) );
 		add_filter( 'pre_delete_attachment', array( __CLASS__, 'refuse_hub_delete' ), 10, 2 );
 		add_filter( 'pre_trash_post', array( __CLASS__, 'refuse_hub_trash' ), 10, 2 );
 		add_filter( 'map_meta_cap', array( __CLASS__, 'map_meta_cap' ), 10, 4 );
@@ -69,14 +89,59 @@ final class Guards {
 	 */
 	public static function start_guard( $post_id ): void {
 		$post_id = (int) $post_id;
-		$hub_id  = Proxy::hub_of( $post_id );
-		if ( $hub_id > 0 || self::linked_elsewhere( $post_id ) ) {
-			self::$guarded[ $post_id ] = array(
-				'hub'     => $hub_id,
-				'site'    => $hub_id > 0 ? Proxy::hub_site_of( $post_id ) : 0,
-				'deleted' => false,
-			);
+		// An item deleted on its own site owns its files: a guard that protects them (left on by a deletion that never
+		// ended) no longer does.
+		$item = get_current_blog_id() . ':' . $post_id;
+		foreach ( self::$guarded as $key => $entry ) {
+			if ( in_array( $item, $entry['sources'], true ) ) {
+				self::finish( $key );
+			}
 		}
+
+		$hub_id   = Proxy::hub_of( $post_id );
+		$hub_site = $hub_id > 0 ? Proxy::hub_site_of( $post_id ) : 0;
+		$sources  = array();
+		if ( $hub_id > 0 ) {
+			$sources[ $hub_site . ':' . $hub_id ] = array( $hub_site, $hub_id );
+		}
+		$link = get_post_meta( $post_id, Proxy::MSLS_META, true );
+		if ( is_array( $link ) && (int) ( $link['blog'] ?? 0 ) > 0 && get_current_blog_id() !== (int) $link['blog'] ) {
+			$sources[ (int) $link['blog'] . ':' . (int) ( $link['post'] ?? 0 ) ] = array( (int) $link['blog'], (int) ( $link['post'] ?? 0 ) );
+		}
+		if ( array() === $sources ) {
+			return;
+		}
+
+		// What core is about to aim at: the same reads as wp_delete_attachment(), other plugins' filters included.
+		$file  = get_attached_file( $post_id );
+		$meta  = wp_get_attachment_metadata( $post_id );
+		$own   = self::normalized( (string) wp_get_upload_dir()['basedir'] );
+		$aimed = is_string( $file ) && '' !== $file
+			? self::paths( $file, is_array( $meta ) ? $meta : array(), get_post_meta( $post_id, '_wp_attachment_backup_sizes', true ), $own )
+			: array();
+		$files = array();
+		foreach ( $sources as [ $site, $source_id ] ) {
+			if ( ! get_site( $site ) instanceof \WP_Site ) {
+				continue;
+			}
+			$files += self::files_of( $site, $source_id );
+			// Whatever lies in that site's uploads folder and not in this site's is not this attachment's to delete,
+			// also when the link is out of date (the item it names is gone, or has other files now).
+			$theirs = self::normalized( Hub::basedir( $site ) );
+			foreach ( $aimed as $path ) {
+				if ( ! self::inside( $path, $own ) || ( self::inside( $theirs, $own ) && self::inside( $path, $theirs ) ) ) {
+					$files[ $path ] = true;
+				}
+			}
+		}
+		self::$guarded[ get_current_blog_id() . ':' . $post_id ] = array(
+			'blog'    => get_current_blog_id(),
+			'hub'     => $hub_id,
+			'site'    => $hub_site,
+			'sources' => array_keys( $sources ),
+			'files'   => $files,
+			'deleted' => false,
+		);
 	}
 
 	/**
@@ -86,20 +151,29 @@ final class Guards {
 	 * @return void
 	 */
 	public static function row_deleted( $post_id ): void {
-		$post_id = (int) $post_id;
-		if ( isset( self::$guarded[ $post_id ] ) ) {
-			self::$guarded[ $post_id ]['deleted'] = true;
+		$key = get_current_blog_id() . ':' . (int) $post_id;
+		if ( isset( self::$guarded[ $key ] ) ) {
+			self::$guarded[ $key ]['deleted'] = true;
 		}
 	}
 
 	/**
-	 * Filter: no file is deleted while a guarded deletion runs.
+	 * Filter: a file a guarded deletion protects is not deleted. Any other file is.
 	 *
-	 * @param string $file Path core is about to delete.
-	 * @return string Empty to skip the deletion.
+	 * @param mixed $file Path core is about to delete.
+	 * @return mixed Empty to skip the deletion.
 	 */
 	public static function block_file_deletion( $file ) {
-		return array() === self::$guarded ? $file : '';
+		if ( array() === self::$guarded || ! is_string( $file ) || '' === $file ) {
+			return $file;
+		}
+		$path = self::normalized( $file );
+		foreach ( self::$guarded as $entry ) {
+			if ( isset( $entry['files'][ $path ] ) ) {
+				return '';
+			}
+		}
+		return $file;
 	}
 
 	/**
@@ -109,25 +183,153 @@ final class Guards {
 	 * @return void
 	 */
 	public static function end_guard( $post_id ): void {
-		$post_id = (int) $post_id;
-		if ( ! isset( self::$guarded[ $post_id ] ) || ! self::$guarded[ $post_id ]['deleted'] ) {
-			return;
-		}
-		$hub_id = self::$guarded[ $post_id ]['hub'];
-		$site   = self::$guarded[ $post_id ]['site'];
-		unset( self::$guarded[ $post_id ] );
-		if ( $hub_id > 0 && 0 === Proxy::find( $hub_id, $site ) ) {
-			Hub::remove_usage( $hub_id, get_current_blog_id(), $site );
+		$key = get_current_blog_id() . ':' . (int) $post_id;
+		if ( isset( self::$guarded[ $key ] ) && self::$guarded[ $key ]['deleted'] ) {
+			self::finish( $key );
 		}
 	}
 
 	/**
-	 * Whether the guard is running (for tests).
+	 * Ends every guard: at `shutdown` no deletion goes on.
+	 *
+	 * @return void
+	 */
+	public static function end_all_guards(): void {
+		foreach ( array_keys( self::$guarded ) as $key ) {
+			self::finish( $key );
+		}
+	}
+
+	/**
+	 * Whether a guard is on (for tests).
 	 *
 	 * @return bool
 	 */
 	public static function guarding(): bool {
 		return array() !== self::$guarded;
+	}
+
+	/**
+	 * Ends one guard; when the attachment was deleted, its site leaves the hub item's usage record (unless it holds
+	 * another network item of it).
+	 *
+	 * @param string $key Key in the guarded deletions.
+	 * @return void
+	 */
+	private static function finish( string $key ): void {
+		$entry = self::$guarded[ $key ];
+		unset( self::$guarded[ $key ] );
+		if ( ! $entry['deleted'] || $entry['hub'] <= 0 || ! get_site( $entry['site'] ) instanceof \WP_Site || ! get_site( $entry['blog'] ) instanceof \WP_Site ) {
+			return;
+		}
+		// On the attachment's own site (a guard that ends late can be ended from another one).
+		Hub::on_hub(
+			static function () use ( $entry ): void {
+				if ( 0 === Proxy::find( $entry['hub'], $entry['site'] ) ) {
+					Hub::remove_usage( $entry['hub'], $entry['blog'], $entry['site'] );
+				}
+			},
+			$entry['blog']
+		);
+	}
+
+	/**
+	 * The files of an attachment of a site, as paths (keys): what deleting it there would delete.
+	 *
+	 * @param int $site Site ID (an existing site).
+	 * @param int $id   Attachment ID on that site.
+	 * @return array<string, true>
+	 */
+	private static function files_of( int $site, int $id ): array {
+		if ( $id <= 0 ) {
+			return array();
+		}
+		return Hub::on_hub(
+			static function () use ( $id ): array {
+				// The stored values, without other plugins' filters: the item's own files.
+				$file = 'attachment' === get_post_type( $id ) ? get_attached_file( $id, true ) : false;
+				if ( ! is_string( $file ) || '' === $file ) {
+					return array();
+				}
+				$meta = wp_get_attachment_metadata( $id, true );
+				return array_fill_keys(
+					self::paths( $file, is_array( $meta ) ? $meta : array(), get_post_meta( $id, '_wp_attachment_backup_sizes', true ), (string) wp_get_upload_dir()['basedir'] ),
+					true
+				);
+			},
+			$site
+		);
+	}
+
+	/**
+	 * Every path core deletes with an attachment (wp_delete_attachment_files()): the file, the files its metadata
+	 * names next to it (sizes, original, companions, other formats of each) and its backup sizes.
+	 *
+	 * @param string               $file    Attached file.
+	 * @param array<string, mixed> $meta    Attachment metadata.
+	 * @param mixed                $backup  Backup sizes.
+	 * @param string               $basedir Uploads folder of the attachment's site.
+	 * @return list<string> Normalized paths.
+	 */
+	private static function paths( string $file, array $meta, $backup, string $basedir ): array {
+		$file    = path_join( $basedir, $file );
+		$folders = array( dirname( $file ) );
+		if ( is_string( $meta['file'] ?? null ) && '' !== $meta['file'] ) {
+			// Core looks for backup sizes next to the file the metadata names.
+			$folders[] = dirname( path_join( $basedir, $meta['file'] ) );
+		}
+		$names = array();
+		foreach ( self::COMPANIONS as $key ) {
+			$names[] = $meta[ $key ] ?? null;
+		}
+		$entries = array_merge(
+			array( $meta ),
+			is_array( $meta['sizes'] ?? null ) ? array_values( $meta['sizes'] ) : array(),
+			is_array( $backup ) ? array_values( $backup ) : array()
+		);
+		foreach ( $entries as $index => $entry ) {
+			if ( ! is_array( $entry ) ) {
+				continue;
+			}
+			if ( $index > 0 ) {
+				$names[] = $entry['file'] ?? null;
+			}
+			foreach ( is_array( $entry['sources'] ?? null ) ? $entry['sources'] : array() as $source ) {
+				$names[] = is_array( $source ) ? ( $source['file'] ?? null ) : null;
+			}
+		}
+		$paths = array( self::normalized( $file ) );
+		foreach ( $names as $name ) {
+			if ( ! is_string( $name ) || '' === $name ) {
+				continue;
+			}
+			foreach ( $folders as $folder ) {
+				$paths[] = self::normalized( $folder . '/' . $name );
+			}
+		}
+		return array_values( array_unique( $paths ) );
+	}
+
+	/**
+	 * A path as it is compared: the real path when it exists (links and `..` resolved), with forward slashes.
+	 *
+	 * @param string $path Path.
+	 * @return string
+	 */
+	private static function normalized( string $path ): string {
+		$real = wp_is_stream( $path ) ? false : realpath( $path );
+		return untrailingslashit( wp_normalize_path( false === $real ? $path : $real ) );
+	}
+
+	/**
+	 * Whether a normalized path is inside a normalized folder.
+	 *
+	 * @param string $path   Path.
+	 * @param string $folder Folder.
+	 * @return bool
+	 */
+	private static function inside( string $path, string $folder ): bool {
+		return str_starts_with( $path, $folder . '/' );
 	}
 
 	/**
@@ -274,16 +476,5 @@ final class Guards {
 			return false;
 		}
 		return array() !== Hub::usage( $post_id, get_current_blog_id() );
-	}
-
-	/**
-	 * Whether an attachment is linked by MSLS to another site's attachment.
-	 *
-	 * @param int $post_id Attachment ID.
-	 * @return bool
-	 */
-	private static function linked_elsewhere( int $post_id ): bool {
-		$link = get_post_meta( $post_id, Proxy::MSLS_META, true );
-		return is_array( $link ) && isset( $link['blog'] ) && (int) $link['blog'] > 0 && get_current_blog_id() !== (int) $link['blog'];
 	}
 }

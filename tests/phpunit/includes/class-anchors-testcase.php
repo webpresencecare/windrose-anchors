@@ -24,6 +24,13 @@ abstract class Anchors_TestCase extends WP_UnitTestCase {
 	protected static int $admin  = 0;
 
 	/**
+	 * Folders the plugin asked the free space of (see free-space.php).
+	 *
+	 * @var list<string>
+	 */
+	public static array $free_space_asked = array();
+
+	/**
 	 * Hub attachments created by the current test.
 	 *
 	 * @var list<int>

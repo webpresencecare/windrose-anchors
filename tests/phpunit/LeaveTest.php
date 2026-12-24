@@ -27,6 +27,25 @@ class LeaveTest extends Anchors_TestCase {
 		parent::tear_down();
 	}
 
+	public function test_free_space_is_read_where_the_copies_go(): void {
+		$hub = $this->hub_image();
+		$this->proxy_on( self::$fr, $hub );
+		switch_to_blog( self::$fr );
+		$fr_uploads = untrailingslashit( wp_get_upload_dir()['basedir'] );
+		restore_current_blog();
+		$this->assertTrue( wp_mkdir_p( $fr_uploads ) );
+		$this->assertNotSame( untrailingslashit( wp_get_upload_dir()['basedir'] ), $fr_uploads );
+
+		$this->as_super_admin();
+		self::$free_space_asked = array();
+		$summary                = Leave::plan()['summary'];
+
+		$this->assertSame( 1, $summary['ready'] );
+		$this->assertSame( array( $fr_uploads ), self::$free_space_asked, 'The French site\'s uploads folder, not the main site\'s.' );
+		$this->assertIsInt( $summary['freeBytes'] );
+		$this->assertGreaterThan( 0, $summary['freeBytes'] );
+	}
+
 	/** md5 of each file of a hub item. */
 	private function hub_hashes( int $hub ): array {
 		$hashes = array();

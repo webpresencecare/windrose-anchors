@@ -121,17 +121,19 @@ final class Media {
 		if ( $hub_id <= 0 ) {
 			return $fields;
 		}
-		$site  = Proxy::hub_site_of( $id );
-		$item  = Hub::item( $hub_id, $site );
-		$title = null === $item || '' === $item['title'] ? __( '(no title)', 'windrose-anchors' ) : $item['title'];
-		$html  = '<p>' . esc_html(
-			sprintf(
-				/* translators: 1: media title on the media hub, 2: media hub name and address. */
-				__( 'From the network: “%1$s” on %2$s. The file stays there.', 'windrose-anchors' ),
-				$title,
-				Hub::site_label( $site )
-			)
-		) . '</p>';
+		$item = Proxy::hub_item( $id );
+		if ( null === $item ) {
+			$html = '<p>' . esc_html__( 'From the network. The item cannot be shown: it no longer exists on its media hub, is no longer shared there, or its usage record is out of date (Network admin, Windrose Anchors, Usage, Repair usage records).', 'windrose-anchors' ) . '</p>';
+		} else {
+			$html = '<p>' . esc_html(
+				sprintf(
+					/* translators: 1: media title on the media hub, 2: media hub name and address. */
+					__( 'From the network: “%1$s” on %2$s. The file stays there.', 'windrose-anchors' ),
+					'' === $item['title'] ? __( '(no title)', 'windrose-anchors' ) : $item['title'],
+					Hub::site_label( $item['site'] )
+				)
+			) . '</p>';
+		}
 		$overridden = Proxy::overridden( $id );
 		$html      .= '<p>' . esc_html(
 			array() === $overridden
@@ -148,9 +150,6 @@ final class Media {
 				$id,
 				esc_html__( 'Reset to network values', 'windrose-anchors' )
 			);
-		}
-		if ( null === $item ) {
-			$html .= '<p>' . esc_html__( 'The item no longer exists on the main site.', 'windrose-anchors' ) . '</p>';
 		}
 		$fields['windrose_anchors_network'] = array(
 			'label' => __( 'Network', 'windrose-anchors' ),

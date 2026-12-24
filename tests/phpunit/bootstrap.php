@@ -12,13 +12,13 @@
  * @package Windrose\Anchors
  */
 
-$windrose_tests_dir = getenv( 'WP_TESTS_DIR' ) ? getenv( 'WP_TESTS_DIR' ) : '/var/www/html/tools/wp-tests/tests/phpunit';
+$windrose_tests_dir = getenv( 'WP_TESTS_DIR' ) ? getenv( 'WP_TESTS_DIR' ) : '/tmp/wp-tests/develop/tests/phpunit';
 
 if ( getenv( 'WP_TESTS_CONFIG_FILE_PATH' ) ) {
 	define( 'WP_TESTS_CONFIG_FILE_PATH', getenv( 'WP_TESTS_CONFIG_FILE_PATH' ) );
 }
-foreach ( array( dirname( __DIR__, 2 ) . '/vendor/yoast/phpunit-polyfills', '/var/www/html/tools/vendor/yoast/phpunit-polyfills' ) as $windrose_polyfills ) {
-	if ( is_dir( $windrose_polyfills ) ) {
+foreach ( array( dirname( __DIR__, 2 ) . '/vendor/yoast/phpunit-polyfills', (string) getenv( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH' ) ) as $windrose_polyfills ) {
+	if ( '' !== $windrose_polyfills && is_dir( $windrose_polyfills ) ) {
 		define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', $windrose_polyfills );
 		break;
 	}
@@ -36,3 +36,4 @@ tests_add_filter(
 require $windrose_tests_dir . '/includes/bootstrap.php';
 
 require_once __DIR__ . '/includes/class-anchors-testcase.php';
+require_once __DIR__ . '/includes/free-space.php';

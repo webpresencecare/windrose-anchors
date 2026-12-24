@@ -90,9 +90,15 @@ final class Leave {
 		foreach ( $post_ids as $ids ) {
 			$posts += count( array_unique( $ids ) );
 		}
-		// Free space where the copies go, only when something is ready to convert (shown to network administrators).
-		$dir  = Hub::basedir( Settings::main_id() );
-		$free = array() !== $ready && function_exists( 'disk_free_space' ) && is_dir( $dir ) ? disk_free_space( $dir ) : false;
+		// Free space where the copies go: the uploads folder of each site with something ready to convert (the smallest
+		// when they differ; shown to network administrators).
+		$free = null;
+		foreach ( array_unique( array_column( $ready, 'site' ) ) as $site ) {
+			$space = self::free_bytes( $site );
+			if ( null !== $space && ( null === $free || $space < $free ) ) {
+				$free = $space;
+			}
+		}
 		return array(
 			'items'   => $items,
 			'summary' => array(
@@ -102,7 +108,7 @@ final class Leave {
 				'bytes'     => array_sum( array_column( $ready, 'bytes' ) ),
 				'posts'     => $posts,
 				'sites'     => count( array_unique( array_column( $items, 'site' ) ) ),
-				'freeBytes' => false === $free ? null : (int) $free,
+				'freeBytes' => $free,
 			),
 			// Sites allowed to add network items (the screen can stop allowing them before converting).
 			'allowed' => Settings::allowed_sites(),
@@ -127,6 +133,25 @@ final class Leave {
 			restore_current_blog();
 		}
 		return $results;
+	}
+
+	/**
+	 * Free space in a site's uploads folder (in its nearest existing parent: a site that never uploaded has no folder
+	 * yet), or null when it cannot be read.
+	 *
+	 * @param int $site_id Site ID.
+	 * @return int|null Bytes.
+	 */
+	private static function free_bytes( int $site_id ): ?int {
+		if ( ! function_exists( 'disk_free_space' ) ) {
+			return null;
+		}
+		$dir = Hub::on_hub( static fn(): string => untrailingslashit( (string) wp_get_upload_dir()['basedir'] ), $site_id );
+		while ( ! is_dir( $dir ) && dirname( $dir ) !== $dir ) {
+			$dir = dirname( $dir );
+		}
+		$free = is_dir( $dir ) ? disk_free_space( $dir ) : false;
+		return false === $free ? null : (int) $free;
 	}
 
 	/**
@@ -189,11 +214,11 @@ final class Leave {
 			$plan['problems'][] = __( 'You are not allowed to edit this media item on its site.', 'windrose-anchors' );
 			return $plan;
 		}
-		$hub_site = Proxy::hub_site_of( $id );
-		Hub::forget_item( $hub_site, $hub_id );
-		$item = Hub::item( $hub_id, $hub_site );
+		// Read fresh, and only what this network item may show.
+		Hub::forget_item( Proxy::hub_site_of( $id ), $hub_id );
+		$item = Proxy::hub_item( $id );
 		if ( null === $item ) {
-			$plan['problems'][] = __( 'The media hub’s item no longer exists, so there is no file to copy. Delete this network item on its site, or replace it.', 'windrose-anchors' );
+			$plan['problems'][] = __( 'The media hub’s item cannot be read, so there is no file to copy: it no longer exists, is no longer shared, or its usage record is out of date. Try Usage, Repair usage records first; if the item is gone, delete this network item on its site, or replace it.', 'windrose-anchors' );
 			return $plan;
 		}
 		$plan['hubTitle'] = $item['title'];
@@ -255,13 +280,13 @@ final class Leave {
 		if ( array() !== $plan['problems'] ) {
 			return $fail( $plan['problems'][0] );
 		}
-		$hub_id   = Proxy::hub_of( $id );
-		$hub_site = Proxy::hub_site_of( $id );
-		$item     = Hub::item( $hub_id, $hub_site );
+		$item = Proxy::hub_item( $id );
 		if ( null === $item ) {
-			return $fail( __( 'The media hub’s item no longer exists.', 'windrose-anchors' ) );
+			return $fail( __( 'The media hub’s item cannot be read: it no longer exists, is no longer shared, or its usage record is out of date (Usage, Repair usage records).', 'windrose-anchors' ) );
 		}
-		$target = self::target( $item );
+		$hub_id   = $item['id'];
+		$hub_site = $item['site'];
+		$target   = self::target( $item );
 		if ( ! wp_mkdir_p( $target['dir'] ) || ! self::inside( $target['dir'], $target['basedir'] ) ) {
 			return $fail( __( 'The uploads folder of this site cannot be written to.', 'windrose-anchors' ) );
 		}

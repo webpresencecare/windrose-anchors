@@ -109,6 +109,10 @@ final class Usage {
 		}
 		$items = array();
 		foreach ( array_values( array_unique( array_merge( Settings::hubs(), array_keys( $by_hub ) ) ) ) as $site ) {
+			// A network item can name a site that is not there (any more): nothing to read, its item counts as gone.
+			if ( ! get_site( $site ) instanceof \WP_Site ) {
+				continue;
+			}
 			$items = array_merge( $items, self::items( $site, array_keys( $by_hub[ $site ] ?? array() ), $by_hub[ $site ] ?? array() ) );
 		}
 
@@ -147,6 +151,11 @@ final class Usage {
 	/**
 	 * Rewrites the usage record of every hub item whose record differs from what the sites hold.
 	 *
+	 * A site that no longer holds an item always leaves its record. A site joins a record only for an item its hub
+	 * shares and lists to everyone: the record is what lets a network item show its hub item (Proxy::hub_item()), and
+	 * what a site holds is no proof for an item that is not shared, private, or attached to an unpublished post. Such
+	 * an item keeps the note "usage record out of date" in the report.
+	 *
 	 * @return int Number of hub items fixed.
 	 */
 	public static function repair(): int {
@@ -155,7 +164,14 @@ final class Usage {
 			if ( $item['missing'] || $item['inSync'] ) {
 				continue;
 			}
-			Hub::set_usage( $item['id'], array_map( static fn( array $site ): int => $site['id'], $item['sites'] ), $item['site'] );
+			$sites = array_map( static fn( array $site ): int => $site['id'], $item['sites'] );
+			if ( ! $item['shared'] || ! $item['listable'] ) {
+				$sites = array_values( array_intersect( $sites, $item['recorded'] ) );
+			}
+			if ( $sites === $item['recorded'] ) {
+				continue;
+			}
+			Hub::set_usage( $item['id'], $sites, $item['site'] );
 			++$fixed;
 		}
 		return $fixed;
@@ -313,12 +329,14 @@ final class Usage {
 	 * detection finds them (Gutenberg pull request 84300, "Media Library: find attachments not used anywhere"):
 	 *
 	 * - a media block's ID attribute (MEDIA_ID_ATTRIBUTES), read from the block delimiters;
-	 * - classic markup: `wp-image-<id>`, `wp-attachment-<id>`, `[gallery ids="..."]`;
+	 * - classic markup: the class `wp-image-<id>` or the id `wp-attachment-<id>` of a tag (read with the HTML API: the
+	 *   same words in a text do not count), `[gallery ids="..."]`;
 	 * - the attachment's address (its `guid`, the main site's file for a network item) in content;
 	 * - featured images, site logo, site icon, classic theme logo.
 	 *
 	 * Posts in the trash, auto-drafts, revisions and the post types that hold no content (menus, oEmbed cache...)
-	 * do not count. Content is read in one pass per batch of IDs, keeping only posts that can match.
+	 * do not count. Content is read in one pass per batch of IDs: the database narrows the posts to those that can
+	 * match, then PHP decides with core's block processor and HTML API.
 	 *
 	 * @param array<int> $ids Attachment IDs.
 	 * @phpstan-param list<int> $ids
@@ -500,13 +518,18 @@ final class Usage {
 		if ( '' === $html ) {
 			return;
 		}
-		if ( preg_match_all( '/wp-(?:image|attachment)-(\d+)(?!\d)/', $html, $matches ) ) {
-			foreach ( $matches[1] as $id ) {
-				if ( isset( $wanted[ (int) $id ] ) ) {
-					$found[ (int) $id ] = true;
+		// The markers count on tags only (a class or an id), never in text.
+		if ( str_contains( $html, 'wp-image-' ) || str_contains( $html, 'wp-attachment-' ) ) {
+			$tags = new Tags( $html );
+			while ( $tags->next_tag() ) {
+				foreach ( $tags->marked_ids() as $id ) {
+					if ( isset( $wanted[ $id ] ) ) {
+						$found[ $id ] = true;
+					}
 				}
 			}
 		}
+		// A shortcode is not HTML: core itself reads shortcodes with a regular expression.
 		if ( preg_match_all( '/\[gallery[^\]]*\bids\s*=\s*["\']([\d,\s]+)["\']/i', $html, $matches ) ) {
 			foreach ( $matches[1] as $list ) {
 				foreach ( (array) preg_split( '/[\s,]+/', trim( $list ) ) as $id ) {
