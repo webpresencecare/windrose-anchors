@@ -156,7 +156,7 @@ class ProxyTest extends Anchors_TestCase {
 		$proxy    = $this->proxy_on( self::$fr, $hub );
 
 		switch_to_blog( self::$fr );
-		$this->assertFalse( update_attached_file( $proxy, '/var/www/html/wp-content/uploads/2026/10/canola.jpg' ) );
+		$this->assertFalse( update_attached_file( $proxy, '/srv/elsewhere/wp-content/uploads/2026/10/canola.jpg' ) );
 		$this->assertFalse( add_post_meta( $proxy, '_wp_attachment_backup_sizes', array( 'full-orig' => array( 'file' => 'x.jpg' ) ) ) );
 		wp_update_attachment_metadata( $proxy, array( 'file' => 'evil.jpg' ) );
 		$this->assertSame( '', get_post_meta( $proxy, '_wp_attached_file', true ) );

@@ -7,10 +7,10 @@
  */
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { expectAccessible, HOST } from './helpers.mjs';
+import { expectAccessible, HOST, WP_CLI_PATH, siteUploads, testData } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
-const IMAGE = '/var/www/html/tools/wp-tests/tests/phpunit/data/images/canola.jpg';
+const IMAGE = testData( 'images/canola.jpg' );
 const TITLE = 'Hubs e2e canola';
 const OPTIONS = [
 	'windrose_anchors_sites',
@@ -21,7 +21,7 @@ const OPTIONS = [
 ];
 
 function wpAt( path, ...args ) {
-	return execFileSync( 'wp', [ ...args, '--path=/var/www/html/web', `--url=${ BASE }${ path }` ], {
+	return execFileSync( 'wp', [ ...args, ...WP_CLI_PATH, `--url=${ BASE }${ path }` ], {
 		encoding: 'utf8',
 		stdio: [ 'ignore', 'pipe', 'pipe' ],
 	} ).trim();
@@ -62,7 +62,7 @@ test.afterAll( () => {
 	for ( const id of [ state.site, state.hub ] ) {
 		if ( id ) {
 			tryWp( '/', 'site', 'delete', String( id ), '--yes' );
-			execFileSync( 'rm', [ '-rf', `/var/www/html/web/wp-content/uploads/sites/${ id }` ] );
+			execFileSync( 'rm', [ '-rf', siteUploads( id ) ] );
 		}
 	}
 	for ( const option of OPTIONS ) {

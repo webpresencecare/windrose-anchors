@@ -8,11 +8,11 @@
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { expectAccessible, recordExternal, HOST, USER, defaultHubs } from './helpers.mjs';
+import { expectAccessible, recordExternal, HOST, USER, defaultHubs, WP_CLI_PATH, testData } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
 const HUB_UPLOADS = `${ BASE }/wp-content/uploads/`;
-const IMAGE = '/var/www/html/tools/wp-tests/tests/phpunit/data/images/canola.jpg';
+const IMAGE = testData( 'images/canola.jpg' );
 const LIBRARY = /^(Media Library|Médiathèque|مكتبة الوسائط)$/;
 const SITES = {
 	fr: { path: '/fr/', id: 2, alt: 'Champ de colza en fleurs' },
@@ -21,7 +21,7 @@ const SITES = {
 
 /** WP-CLI on one site of the test network. */
 function wpAt( path, ...args ) {
-	return execFileSync( 'wp', [ ...args, '--path=/var/www/html/web', `--url=${ BASE }${ path }` ], {
+	return execFileSync( 'wp', [ ...args, ...WP_CLI_PATH, `--url=${ BASE }${ path }` ], {
 		encoding: 'utf8',
 		stdio: [ 'ignore', 'pipe', 'pipe' ],
 	} ).trim();

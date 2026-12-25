@@ -72,7 +72,7 @@ Windrose Common (the shared update library) is bundled in `common/`, copied from
 ## Releasing
 
 1. Set the version in the plugin header and the `WINDROSE_ANCHORS_VERSION` constant (and in `stubs/constants.php`, `package.json`, `readme.txt`); `npm run build`; run the checks; commit.
-2. Wait for the green CI run of that commit, then tag `vX.Y.Z` and push the tag. `.github/workflows/release.yml` builds `windrose-anchors.zip` with `bin/build-zip.sh` and publishes the release.
+2. Wait for the green CI run of that commit, then tag `vX.Y.Z` and push the tag. `.github/workflows/release.yml` builds `windrose-anchors.zip` with `bin/build-zip.sh` and publishes the release; its notes start with the `Requires at least` and `Requires PHP` headers of `windrose-anchors.php`, which the updater reads (the workflow fails when one is missing or is not a version of two or three numbers). The release is a draft first: the workflow reads its notes back and publishes it only when the two lines are there, each on its own; otherwise it stays a draft, which no site sees.
 
 ## Development
 
@@ -85,13 +85,13 @@ npx wp-scripts lint-js src
 npx wp-scripts lint-style "src/**/*.scss"
 ```
 
-PHP checks: `composer install`, then `vendor/bin/phpcs --standard=phpcs.xml.dist` and `vendor/bin/phpstan analyse -c phpstan.neon.dist` (PHP 8.4). PHPUnit runs in multisite mode against the WordPress test library (`bin/install-wp-tests.sh <folder>` installs it with a test database; `WP_TESTS_DIR` points to it), never on real data. The Playwright tests (`tests/e2e`) run on a WordPress multisite test network with WP-CLI (main site, `/fr/`, `/ar/`), reached at `WINDROSE_E2E_HOST` with the administrator `WINDROSE_E2E_USER` and password `WINDROSE_PASS`; they delete everything they create.
+PHP checks: `composer install`, then `vendor/bin/phpcs --standard=phpcs.xml.dist` and `vendor/bin/phpstan analyse -c phpstan.neon.dist` (PHP 8.4). PHPUnit runs in multisite mode against the WordPress test library (`bin/install-wp-tests.sh <folder>` installs it with a test database; `WP_TESTS_DIR` points to it), never on real data. The Playwright tests (`tests/e2e`) run on a WordPress multisite test network with WP-CLI on the same machine (main site, `/fr/`, `/ar/`), with these settings in the environment: `WINDROSE_E2E_HOST` (the network's host), `WINDROSE_E2E_USER` and `WINDROSE_PASS` (an administrator of the network and the password), `WINDROSE_E2E_WP_PATH` (WordPress's folder; without it WP-CLI looks from the current folder) and `WINDROSE_E2E_DATA` (the `data` folder of the WordPress test library, `tests/phpunit/data`, for the test image, video, audio and PDF); they delete everything they create.
 
 On GitHub, `.github/workflows/ci.yml` runs on every push to `main` and every pull request: `php -l` on PHP 8.4 and 8.5, PHPCS, PHPStan (PHP 8.4), JavaScript and style lint with a fresh build equal to the committed `build/`, PHPUnit multisite on PHP 8.4 and 8.5 against the newest WordPress release and the nightly (`bin/install-wp-tests.sh`, `WP_BUILD`).
 
 ## Status
 
-Updates come from this repository's GitHub releases: each download is checked against the sha256 digest GitHub publishes before it is installed. A wordpress.org version may come later, after independent reviews.
+Updates come from this repository's GitHub releases: each download is checked against the sha256 digest GitHub publishes before it is installed. A release that needs a newer WordPress or PHP than the site has is not installed: WordPress refuses it where it checks, and the plugin's updater refuses the download in every other case. A wordpress.org version may come later, after independent reviews.
 
 ## Security
 

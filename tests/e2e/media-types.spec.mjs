@@ -9,21 +9,20 @@
  */
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { HOST, defaultHubs } from './helpers.mjs';
+import { HOST, defaultHubs, WP_CLI_PATH, testData } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
 const HUB_UPLOADS = `${ BASE }/wp-content/uploads/`;
-const DATA = '/var/www/html/tools/wp-tests/tests/phpunit/data';
 const LIBRARY = /^(Media Library|Médiathèque)$/;
 const FILES = {
-	video: { path: `${ DATA }/uploads/small-video.mp4`, title: 'Anchors e2e clip' },
-	audio: { path: `${ DATA }/uploads/small-audio.mp3`, title: 'Anchors e2e sound' },
-	pdf: { path: `${ DATA }/images/test-alpha.pdf`, title: 'Anchors e2e flyer' },
-	image: { path: `${ DATA }/images/canola.jpg`, title: 'Anchors e2e dragged canola' },
+	video: { path: testData( 'uploads/small-video.mp4' ), title: 'Anchors e2e clip' },
+	audio: { path: testData( 'uploads/small-audio.mp3' ), title: 'Anchors e2e sound' },
+	pdf: { path: testData( 'images/test-alpha.pdf' ), title: 'Anchors e2e flyer' },
+	image: { path: testData( 'images/canola.jpg' ), title: 'Anchors e2e dragged canola' },
 };
 
 function wpAt( path, ...args ) {
-	return execFileSync( 'wp', [ ...args, '--path=/var/www/html/web', `--url=${ BASE }${ path }` ], {
+	return execFileSync( 'wp', [ ...args, ...WP_CLI_PATH, `--url=${ BASE }${ path }` ], {
 		encoding: 'utf8',
 		stdio: [ 'ignore', 'pipe', 'pipe' ],
 	} ).trim();

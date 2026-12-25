@@ -335,7 +335,7 @@ final class Proxy {
 	 */
 	public static function reset( int $attachment_id ) {
 		$item = self::hub_item( $attachment_id );
-		if ( null === $item ) {
+		if ( $attachment_id < 1 || null === $item ) {
 			return new WP_Error( 'windrose_anchors_not_proxy', __( 'This media item does not come from the network.', 'windrose-anchors' ), array( 'status' => 404 ) );
 		}
 		self::$syncing = true;

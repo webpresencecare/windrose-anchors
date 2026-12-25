@@ -10,6 +10,13 @@
  * - an asset named `<slug>.zip` in state `uploaded`, with the sha256 `digest` GitHub publishes for it;
  * - asset addresses inside the same repository.
  *
+ * A release may start its notes with the lines `Requires at least: X.Y` and `Requires PHP: X.Y` (the release workflow
+ * writes them from the plugin's headers). They go into the update offer as `requires` and `requires_php`, the fields
+ * WordPress itself reads to refuse an update the site cannot run. WordPress does not check them on every path (not
+ * for automatic updates), so `pre_download()` refuses such a package too, before anything is downloaded, and
+ * `auto_update()` keeps WordPress from starting an automatic update it would refuse. Nothing else of the notes is
+ * trusted.
+ *
  * Before WordPress unpacks anything (`upgrader_pre_download`), the package is downloaded here, its size and sha256 are
  * compared with the release, and every file in the zip must sit in a `<slug>/` folder. Anything else stops the update.
  *
@@ -38,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The Windrose update channel.
  *
- * @phpstan-type Release array{status: string, code: int, checked: int, version: string, tag: string, package: string, digest: string, size: int, notes: string, page: string}
+ * @phpstan-type Release array{status: string, code: int, checked: int, version: string, tag: string, package: string, digest: string, size: int, notes: string, page: string, requires: string, requires_php: string}
  */
 final class Updater {
 
@@ -75,6 +82,8 @@ final class Updater {
 		add_filter( 'update_plugins_github.com', array( __CLASS__, 'filter_update' ), 10, 4 );
 		add_filter( 'upgrader_pre_download', array( __CLASS__, 'pre_download' ), 10, 4 );
 		add_filter( 'plugins_api', array( __CLASS__, 'plugin_information' ), 10, 3 );
+		// Last: a site's own "always update" answer does not start an update that would be refused.
+		add_filter( 'auto_update_plugin', array( __CLASS__, 'auto_update' ), PHP_INT_MAX, 2 );
 	}
 
 	/**
@@ -160,13 +169,20 @@ final class Updater {
 		if ( 'ok' !== $release['status'] ) {
 			return $update;
 		}
-		return array(
+		$offer = array(
 			'id'      => self::repository_url( $slug ),
 			'slug'    => $slug,
 			'version' => $release['version'],
 			'url'     => self::repository_url( $slug ),
 			'package' => $release['package'],
 		);
+		// WordPress refuses the update by itself when the site is older than these.
+		foreach ( array( 'requires', 'requires_php' ) as $field ) {
+			if ( '' !== $release[ $field ] ) {
+				$offer[ $field ] = $release[ $field ];
+			}
+		}
+		return $offer;
 	}
 
 	/**
@@ -264,17 +280,30 @@ final class Updater {
 		$notes = is_string( $data['body'] ?? null ) ? $data['body'] : '';
 		$page  = is_string( $data['html_url'] ?? null ) ? $data['html_url'] : '';
 		return array(
-			'status'  => 'ok',
-			'code'    => 200,
-			'checked' => time(),
-			'version' => $version[1],
-			'tag'     => $tag,
-			'package' => $asset['url'],
-			'digest'  => $asset['digest'],
-			'size'    => $asset['size'],
-			'notes'   => mb_substr( $notes, 0, 20000 ),
-			'page'    => str_starts_with( $page, 'https://github.com/' . self::OWNER . '/' . $slug . '/releases/' ) ? $page : '',
+			'status'       => 'ok',
+			'code'         => 200,
+			'checked'      => time(),
+			'version'      => $version[1],
+			'tag'          => $tag,
+			'package'      => $asset['url'],
+			'digest'       => $asset['digest'],
+			'size'         => $asset['size'],
+			'notes'        => mb_substr( $notes, 0, 20000 ),
+			'page'         => str_starts_with( $page, 'https://github.com/' . self::OWNER . '/' . $slug . '/releases/' ) ? $page : '',
+			'requires'     => self::requirement( $notes, 'Requires at least' ),
+			'requires_php' => self::requirement( $notes, 'Requires PHP' ),
 		);
+	}
+
+	/**
+	 * A minimum version written in the release notes, on a line of its own: `<label>: X.Y` or `<label>: X.Y.Z`.
+	 *
+	 * @param string $notes Release notes (plain text).
+	 * @param string $label `Requires at least` or `Requires PHP`.
+	 * @return string The version, or an empty string when the line is missing or is not a version.
+	 */
+	private static function requirement( string $notes, string $label ): string {
+		return preg_match( '/^' . preg_quote( $label, '/' ) . ':\s*([0-9]+(?:\.[0-9]+){1,2})\s*$/m', $notes, $match ) ? $match[1] : '';
 	}
 
 	/**
@@ -306,7 +335,78 @@ final class Updater {
 		if ( 'ok' !== $release['status'] || $release['package'] !== $package ) {
 			return new WP_Error( 'windrose_common_unknown_package', __( 'This update package is not the latest release of the plugin. Check for updates again.', 'windrose-anchors' ) );
 		}
+		$unmet = self::unmet_requirement( $slug, $release );
+		if ( null !== $unmet ) {
+			return $unmet;
+		}
 		return self::download( $slug, $release );
+	}
+
+	/**
+	 * Says why a release cannot run on this site: it needs a newer WordPress or PHP. WordPress checks this itself only
+	 * on some update paths, so the download is refused here for all of them.
+	 *
+	 * @param string                    $slug    Plugin folder name.
+	 * @param array<string, int|string> $release The release.
+	 * @phpstan-param Release $release
+	 * @return WP_Error|null Null when the site meets what the release asks for (or the release asks for nothing).
+	 */
+	public static function unmet_requirement( string $slug, array $release ): ?WP_Error {
+		$name = $slug;
+		foreach ( self::installed_plugins() as $file => $headers ) {
+			if ( dirname( $file ) === $slug && '' !== ( $headers['Name'] ?? '' ) ) {
+				$name = $headers['Name'];
+			}
+		}
+		if ( '' !== $release['requires'] && ! is_wp_version_compatible( $release['requires'] ) ) {
+			return new WP_Error(
+				'windrose_common_update_requirements',
+				sprintf(
+					/* translators: 1: Plugin name, 2: WordPress version the new plugin version needs, 3: WordPress version of this site. */
+					__( '%1$s was not updated: the new version needs WordPress %2$s or newer, and this site runs WordPress %3$s.', 'windrose-anchors' ),
+					$name,
+					$release['requires'],
+					wp_get_wp_version()
+				)
+			);
+		}
+		if ( '' !== $release['requires_php'] && ! is_php_version_compatible( $release['requires_php'] ) ) {
+			return new WP_Error(
+				'windrose_common_update_requirements',
+				sprintf(
+					/* translators: 1: Plugin name, 2: PHP version the new plugin version needs, 3: PHP version of this server. */
+					__( '%1$s was not updated: the new version needs PHP %2$s or newer, and this server runs PHP %3$s.', 'windrose-anchors' ),
+					$name,
+					$release['requires_php'],
+					PHP_VERSION
+				)
+			);
+		}
+		return null;
+	}
+
+	/**
+	 * Starts no automatic update for a release this site cannot run (`auto_update_plugin`): WordPress checks only the
+	 * PHP version before it starts one, and `pre_download()` would refuse the package on every background run.
+	 * Answers for installed Windrose plugins only, and never switches automatic updates on.
+	 *
+	 * @param mixed $update Whether WordPress updates the plugin automatically (true, false or null).
+	 * @param mixed $item   The update offer.
+	 * @return mixed False for such a release, otherwise `$update` untouched.
+	 */
+	public static function auto_update( $update, $item ) {
+		// Null is WordPress asking whether code forces the setting (Plugins screen, Site Health): no answer there, so
+		// the owner's own switch stays in sight. The automatic updater itself always asks with true or false.
+		if ( null === $update || ! is_object( $item ) || ! isset( $item->plugin ) || ! is_string( $item->plugin ) ) {
+			return $update;
+		}
+		$requires     = isset( $item->requires ) && is_string( $item->requires ) ? $item->requires : '';
+		$requires_php = isset( $item->requires_php ) && is_string( $item->requires_php ) ? $item->requires_php : '';
+		$unmet        = ( '' !== $requires && ! is_wp_version_compatible( $requires ) ) || ( '' !== $requires_php && ! is_php_version_compatible( $requires_php ) );
+		if ( ! $unmet || ! isset( self::installed_plugins()[ $item->plugin ] ) ) {
+			return $update;
+		}
+		return false;
 	}
 
 	/**
@@ -560,8 +660,8 @@ final class Updater {
 				'version'       => 'ok' === $release['status'] ? $release['version'] : ( $headers['Version'] ?? '' ),
 				'author'        => esc_html( $headers['AuthorName'] ?? '' ),
 				'homepage'      => self::repository_url( $slug ),
-				'requires'      => $headers['RequiresWP'] ?? '',
-				'requires_php'  => $headers['RequiresPHP'] ?? '',
+				'requires'      => '' !== $release['requires'] ? $release['requires'] : ( $headers['RequiresWP'] ?? '' ),
+				'requires_php'  => '' !== $release['requires_php'] ? $release['requires_php'] : ( $headers['RequiresPHP'] ?? '' ),
 				'download_link' => 'ok' === $release['status'] ? $release['package'] : '',
 				'external'      => true,
 				'sections'      => array(
@@ -642,16 +742,18 @@ final class Updater {
 	 */
 	private static function empty_release( string $status ): array {
 		return array(
-			'status'  => $status,
-			'code'    => 0,
-			'checked' => time(),
-			'version' => '',
-			'tag'     => '',
-			'package' => '',
-			'digest'  => '',
-			'size'    => 0,
-			'notes'   => '',
-			'page'    => '',
+			'status'       => $status,
+			'code'         => 0,
+			'checked'      => time(),
+			'version'      => '',
+			'tag'          => '',
+			'package'      => '',
+			'digest'       => '',
+			'size'         => 0,
+			'notes'        => '',
+			'page'         => '',
+			'requires'     => '',
+			'requires_php' => '',
 		);
 	}
 

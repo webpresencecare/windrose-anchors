@@ -4,7 +4,7 @@ Tags: multisite, media library, network media, shared media
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.6.6
+Stable tag: 0.6.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,12 @@ Uninstalling removes the list of allowed sites and the media hub settings. It ke
 Yes. I write the Windrose plugins and themes with Claude Code, Anthropic's AI coding assistant: I design each feature, test it on real sites and review every release, and every commit written with Claude says so. Independent reviews are welcome on GitHub.
 
 == Changelog ==
+
+= 0.6.7 =
+* A release that needs a newer WordPress or PHP than the site has is not installed: WordPress refuses it where it checks, and the plugin's updater refuses the download in every other case. Each release now says its minimum versions, and Windrose Common 1.5.1 passes them to WordPress with the update offer and the "View details" window. No automatic update is started for such a release.
+* Built with the newest WordPress packages.
+* Media, Network media: "On this site" and its Show link are one sentence for translators.
+* Code: sharing, usage records and Leave safely do nothing for a media item without an ID. The browser tests read WordPress's folder and the folder of the test media from their settings.
 
 = 0.6.6 =
 * Security: a network item now shows an item of a media hub only when that hub agrees: the item is shared there and its usage record names the site (the record is written when the item is added to the site). Without the record, only an item that the site's own media hub lists to everyone. Before, what was stored on the network item was trusted as it was. "Repair usage records" no longer adds a site to the record of an item that is not shared, private or attached to a post not published yet.

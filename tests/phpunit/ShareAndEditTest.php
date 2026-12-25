@@ -43,6 +43,26 @@ class ShareAndEditTest extends Anchors_TestCase {
 		$this->assertFalse( Hub::is_shared( $hub ), 'Other attachment fields do not change sharing.' );
 	}
 
+	public function test_sharing_without_an_item_shares_nothing(): void {
+		$hub = $this->hub_image( false );
+		// On an attachment page, WordPress answers for that page's item when asked about "no item".
+		$GLOBALS['post'] = get_post( $hub ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Test: the post of the current request.
+
+		foreach ( array( 0, -3 ) as $none ) {
+			$result = Hub::set_shared( $none, true );
+			$this->assertWPError( $result );
+			$this->assertSame( 'windrose_anchors_not_found', $result->get_error_code() );
+			$this->assertWPError( Hub::set_shared( $none, false ) );
+		}
+		$this->assertFalse( Hub::is_shared( $hub ) );
+
+		// Usage records: no item, nothing written and no error.
+		Hub::set_usage( 0, array( self::$fr ) );
+		Hub::remove_usage( 0, self::$fr );
+		$this->assertSame( array(), Hub::usage( $hub ) );
+		unset( $GLOBALS['post'] );
+	}
+
 	public function test_share_field_is_locked_while_sites_use_the_item(): void {
 		$hub = $this->hub_image();
 		$this->proxy_on( self::$fr, $hub );

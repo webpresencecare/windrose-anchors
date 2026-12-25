@@ -329,7 +329,8 @@ final class Hub {
 		$site = self::site( $site );
 		return self::on_hub(
 			static function () use ( $hub_id, $shared, $site ) {
-				if ( 'attachment' !== get_post_type( $hub_id ) ) {
+				// No ID is no item: get_post_type( 0 ) would answer for the post of the current request.
+				if ( $hub_id < 1 || 'attachment' !== get_post_type( $hub_id ) ) {
 					return new WP_Error( 'windrose_anchors_not_found', __( 'This media item does not exist on the media hub.', 'windrose-anchors' ), array( 'status' => 404 ) );
 				}
 				if ( $shared ) {
@@ -469,6 +470,9 @@ final class Hub {
 	 * @return void
 	 */
 	public static function remove_usage( int $hub_id, int $blog_id, int $site = 0 ): void {
+		if ( $hub_id < 1 ) {
+			return;
+		}
 		self::on_hub(
 			static function () use ( $hub_id, $blog_id ): void {
 				$usage = Settings::clean_ids( get_post_meta( $hub_id, self::USAGE, true ) );
@@ -494,6 +498,9 @@ final class Hub {
 	 * @return void
 	 */
 	public static function set_usage( int $hub_id, array $sites, int $site = 0 ): void {
+		if ( $hub_id < 1 ) {
+			return;
+		}
 		self::on_hub(
 			static function () use ( $hub_id, $sites ): void {
 				$usage = Settings::clean_ids( $sites );

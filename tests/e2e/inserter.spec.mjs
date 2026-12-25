@@ -9,15 +9,15 @@
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { expectAccessible, recordExternal, HOST, defaultHubs } from './helpers.mjs';
+import { expectAccessible, recordExternal, HOST, defaultHubs, WP_CLI_PATH, testData } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
 const HUB_UPLOADS = `${ BASE }/wp-content/uploads/`;
-const IMAGE = '/var/www/html/tools/wp-tests/tests/phpunit/data/images/canola.jpg';
+const IMAGE = testData( 'images/canola.jpg' );
 const TITLE = 'Anchors e2e inserter canola';
 
 function wpAt( path, ...args ) {
-	return execFileSync( 'wp', [ ...args, '--path=/var/www/html/web', `--url=${ BASE }${ path }` ], {
+	return execFileSync( 'wp', [ ...args, ...WP_CLI_PATH, `--url=${ BASE }${ path }` ], {
 		encoding: 'utf8',
 		stdio: [ 'ignore', 'pipe', 'pipe' ],
 	} ).trim();

@@ -281,7 +281,7 @@ final class Leave {
 			return $fail( $plan['problems'][0] );
 		}
 		$item = Proxy::hub_item( $id );
-		if ( null === $item ) {
+		if ( $id < 1 || null === $item ) {
 			return $fail( __( 'The media hub’s item cannot be read: it no longer exists, is no longer shared, or its usage record is out of date (Usage, Repair usage records).', 'windrose-anchors' ) );
 		}
 		$hub_id   = $item['id'];

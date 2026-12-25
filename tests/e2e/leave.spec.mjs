@@ -9,16 +9,16 @@
 import { existsSync, readdirSync, rmdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { expectAccessible, HOST, USER, defaultHubs } from './helpers.mjs';
+import { expectAccessible, HOST, USER, defaultHubs, WP_CLI_PATH, siteUploads, testData } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
 const SLUG = 'anchors-e2e';
 const PATH = `/${ SLUG }/`;
-const IMAGE = '/var/www/html/tools/wp-tests/tests/phpunit/data/images/canola.jpg';
+const IMAGE = testData( 'images/canola.jpg' );
 const TITLE = 'Anchors e2e leave canola';
 
 function wpAt( path, ...args ) {
-	return execFileSync( 'wp', [ ...args, '--path=/var/www/html/web', `--url=${ BASE }${ path }` ], {
+	return execFileSync( 'wp', [ ...args, ...WP_CLI_PATH, `--url=${ BASE }${ path }` ], {
 		encoding: 'utf8',
 		stdio: [ 'ignore', 'pipe', 'pipe' ],
 	} ).trim();
@@ -90,7 +90,7 @@ test.afterAll( () => {
 	if ( state.site ) {
 		wpAt( '/', 'site', 'delete', String( state.site ), '--yes' );
 		// WordPress empties a deleted site's uploads folder but keeps the folder itself.
-		const folder = `/var/www/html/web/wp-content/uploads/sites/${ state.site }`;
+		const folder = siteUploads( state.site );
 		if ( existsSync( folder ) && readdirSync( folder ).length === 0 ) {
 			rmdirSync( folder );
 		}

@@ -13,14 +13,14 @@
 		"php": ">=8.4"
 	},
 	"require-dev": {
-		"php-stubs/wordpress-stubs": "7.1.2",
+		"php-stubs/wordpress-stubs": "7.2.0",
 		"phpcompatibility/php-compatibility": "10.0.0-alpha2",
 		"phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
-		"phpstan/extension-installer": "1.4.3",
-		"phpstan/phpstan": "2.3.2",
-		"phpunit/phpunit": "9.6.38",
+		"phpstan/extension-installer": "1.4.4",
+		"phpstan/phpstan": "2.4.1",
+		"phpunit/phpunit": "9.6.39",
 		"squizlabs/php_codesniffer": "3.13.6",
-		"szepeviktor/phpstan-wordpress": "2.0.4",
+		"szepeviktor/phpstan-wordpress": "2.0.5",
 		"wp-coding-standards/wpcs": "3.4.1",
 		"yoast/phpunit-polyfills": "1.1.5"
 	},

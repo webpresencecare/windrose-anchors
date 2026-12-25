@@ -1,6 +1,8 @@
 # Publishes a GitHub release when a version tag is pushed (git tag v0.2.0, then push the tag; GitHub Desktop: History,
 # right-click the commit, Create Tag, then Push). The release carries <slug>.zip with a <slug>/ root folder; GitHub
-# publishes its sha256 digest, which Windrose Common's updater checks before installing.
+# publishes its sha256 digest, which Windrose Common's updater checks before installing. The release notes start with
+# the plugin's "Requires at least" and "Requires PHP" headers: the updater puts them in the update offer, and WordPress
+# then refuses the update on a site that is too old for it.
 name: Release
 
 on:
@@ -20,8 +22,31 @@ jobs:
       - name: Build the zip (checks that the tag matches the plugin version)
         run: bash bin/build-zip.sh "$GITHUB_REF_NAME"
 
-      - name: Publish the release
+      - name: Publish the release (a draft until its notes start with the minimum WordPress and PHP versions)
         env:
           GH_TOKEN: ${{ github.token }}
           SLUG: ${{ github.event.repository.name }}
-        run: gh release create "$GITHUB_REF_NAME" "dist/$SLUG.zip" --title "$SLUG $GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: |
+          # A header of the main plugin file, when its value is a version (7.2 or 7.2.1).
+          header() {
+            sed -n -E "s/^[[:space:]]*\*[[:space:]]*$1:[[:space:]]*([0-9]+(\.[0-9]+){1,2})[[:space:]]*\$/\1/p" "$SLUG.php" | head -n 1
+          }
+          requires_wp=$(header 'Requires at least')
+          requires_php=$(header 'Requires PHP')
+          if [ -z "$requires_wp" ] || [ -z "$requires_php" ]; then
+            echo "::error::$SLUG.php needs the headers 'Requires at least' and 'Requires PHP', each with a version of two or three numbers (7.2 or 7.2.1) and nothing else."
+            exit 1
+          fi
+          # These two lines, a blank line, then GitHub's generated notes.
+          notes="Requires at least: $requires_wp"$'\n'"Requires PHP: $requires_php"$'\n'
+          # A draft first (a draft is not the latest release, so no site sees it): the updater reads the two lines from
+          # the notes, and the release is published only when each is there on a line of its own.
+          gh release create "$GITHUB_REF_NAME" "dist/$SLUG.zip" --title "$SLUG $GITHUB_REF_NAME" --generate-notes --notes "$notes" --verify-tag --draft
+          body=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body | tr -d '\r')
+          for line in "Requires at least: $requires_wp" "Requires PHP: $requires_php"; do
+            if ! grep -qxF "$line" <<<"$body"; then
+              echo "::error::The release is still a draft: its notes do not have the line '$line' on its own. Correct the notes of the draft on GitHub and publish it there, or delete the draft and run this workflow again."
+              exit 1
+            fi
+          done
+          gh release edit "$GITHUB_REF_NAME" --draft=false

@@ -2,6 +2,7 @@
  * Media, Network media (other sites): the main site's shared items, with "Add to this site" and "Show on this site".
  */
 import {
+	createInterpolateElement,
 	createRoot,
 	useCallback,
 	useEffect,
@@ -92,14 +93,29 @@ const makeFields = ( add ) => [
 		render: ( { item } ) =>
 			localId( item ) ? (
 				<span className="windrose-anchors-library__status">
-					{ __( 'On this site', 'windrose-anchors' ) }{ ' ' }
-					<a href={ `${ data.uploadUrl }?item=${ localId( item ) }` }>
-						{ __( 'Show', 'windrose-anchors' ) }
-						<span className="screen-reader-text">
-							{ ' ' }
-							{ item.title }
-						</span>
-					</a>
+					{ createInterpolateElement(
+						/* translators: <a>: link to the item in this site's media library. <title />: the item's title, for screen readers only. */
+						__(
+							'On this site <a>Show<title /></a>',
+							'windrose-anchors'
+						),
+						{
+							a: (
+								// eslint-disable-next-line jsx-a11y/anchor-has-content -- The content comes from the string above.
+								<a
+									href={ `${ data.uploadUrl }?item=${ localId(
+										item
+									) }` }
+								/>
+							),
+							title: (
+								<span className="screen-reader-text">
+									{ ' ' }
+									{ item.title }
+								</span>
+							),
+						}
+					) }
 				</span>
 			) : (
 				<Button
