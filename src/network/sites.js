@@ -22,7 +22,11 @@ const PATH = '/windrose-anchors/v1/sites';
 const HUBS = '/windrose-anchors/v1/hubs';
 
 const STATUSES = [
-	{ value: 'hub', label: __( 'Media hub', 'windrose-anchors' ) },
+	{
+		value: 'hub',
+		/* translators: A site whose media library the other sites of the network can use; a status, a column and a field label. */
+		label: __( 'Media hub', 'windrose-anchors' ),
+	},
 	{ value: 'allowed', label: __( 'Allowed', 'windrose-anchors' ) },
 	{ value: 'not-allowed', label: __( 'Not allowed', 'windrose-anchors' ) },
 ];

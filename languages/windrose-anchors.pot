@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T09:52:30+01:00\n"
-"Project-Id-Version: Windrose Anchors - Network Media 0.6.9\n"
+"POT-Creation-Date: 2026-12-26T13:25:56+01:00\n"
+"Project-Id-Version: Windrose Anchors - Network Media 0.6.10\n"
 "Report-Msgid-Bugs-To: https://github.com/webpresencecare/windrose-anchors/issues\n"
 "X-Domain: windrose-anchors\n"
 "X-Generator: WP-CLI 3.1.0-alpha-909b036\n"
@@ -120,7 +120,7 @@ msgstr ""
 #: includes/class-admin.php:106
 #: includes/class-admin.php:172
 #: includes/class-admin.php:200
-#: build/network.js:240
+#: build/network.js:242
 msgid "Leave safely"
 msgstr ""
 
@@ -242,7 +242,7 @@ msgid "Shared with the network"
 msgstr ""
 
 #: includes/class-library.php:70
-#: build/network.js:240
+#: build/network.js:242
 msgid "Used by other sites"
 msgstr ""
 
@@ -356,23 +356,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-media.php:101
-#: build/library.js:226
-#: build/network.js:240
+#: build/library.js:228
+#: build/network.js:242
 msgid "Title"
 msgstr ""
 
 #: includes/class-media.php:102
-#: build/network.js:240
+#: build/network.js:242
 msgid "Alternative Text"
 msgstr ""
 
 #: includes/class-media.php:103
-#: build/network.js:240
+#: build/network.js:242
 msgid "Caption"
 msgstr ""
 
 #: includes/class-media.php:104
-#: build/network.js:240
+#: build/network.js:242
 msgid "Description"
 msgstr ""
 
@@ -387,9 +387,9 @@ msgid "From the network: “%1$s” on %2$s. The file stays there."
 msgstr ""
 
 #: includes/class-media.php:132
-#: build/network.js:240
-#: build/network.js:245
+#: build/network.js:242
 #: build/network.js:247
+#: build/network.js:249
 msgid "(no title)"
 msgstr ""
 
@@ -410,7 +410,7 @@ msgstr ""
 #: includes/class-network-page.php:53
 #: includes/class-network-page.php:54
 #: includes/class-network-page.php:70
-#: build/network.js:239
+#: build/network.js:241
 msgid "Network media"
 msgstr ""
 
@@ -586,7 +586,6 @@ msgstr ""
 msgid "No shared audio yet. This site’s media hub chooses which media items it shares with the network."
 msgstr ""
 
-#. translators: 1: media title, 2: why only some people see the item.
 #. translators: 1: media title, 2: "From the network", "Shared", or why only some people see the item.
 #: build/inserter.js:2
 #: build/media.js:2
@@ -600,53 +599,53 @@ msgstr ""
 msgid "The network media item could not be added to this site, so it was removed: %s"
 msgstr ""
 
-#. translators: %s: Field label.
-#: build/library.js:226
+#. translators: Status of a network media item that this site already holds; also a filter of the list.
+#: build/library.js:228
 msgid "On this site"
 msgstr ""
 
-#: build/library.js:226
+#: build/library.js:228
 msgid "Not on this site yet"
 msgstr ""
 
-#: build/library.js:226
-#: build/network.js:240
+#: build/library.js:228
+#: build/network.js:242
 msgid "Preview"
 msgstr ""
 
-#: build/library.js:226
-#: build/network.js:240
-#: build/network.js:249
+#: build/library.js:228
+#: build/network.js:242
+#: build/network.js:251
 msgid "Status"
 msgstr ""
 
 #. translators: <a>: link to the item in this site's media library. <title />: the item's title, for screen readers only.
-#: build/library.js:227
+#: build/library.js:229
 msgid "On this site <a>Show<title /></a>"
 msgstr ""
 
-#: build/library.js:227
-#: build/library.js:228
+#: build/library.js:229
+#: build/library.js:230
 msgid "Add to this site"
 msgstr ""
 
 #. translators: %d: number of media items.
-#: build/library.js:228
+#: build/library.js:230
 #, js-format
 msgid "%d media item added to this site."
 msgid_plural "%d media items added to this site."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/library.js:228
+#: build/library.js:230
 msgid "Show on this site"
 msgstr ""
 
-#: build/library.js:228
+#: build/library.js:230
 msgid "Search network media"
 msgstr ""
 
-#: build/library.js:228
+#: build/library.js:230
 msgid "No shared media found. This site’s media hub chooses which media items it shares with the network."
 msgstr ""
 
@@ -702,44 +701,44 @@ msgstr ""
 msgid "%s GB"
 msgstr ""
 
-#. translators: %s: Field label.
-#: build/network.js:234
-#: build/network.js:239
-#: build/network.js:240
+#. translators: A site whose media library the other sites of the network can use; a status, a column and a field label.
+#: build/network.js:236
+#: build/network.js:241
+#: build/network.js:242
 msgid "Media hub"
 msgstr ""
 
-#: build/network.js:234
+#: build/network.js:236
 msgid "Allowed"
 msgstr ""
 
-#: build/network.js:234
+#: build/network.js:236
 msgid "Not allowed"
 msgstr ""
 
-#: build/network.js:234
+#: build/network.js:236
 msgid "Main site, always a media hub"
 msgstr ""
 
-#: build/network.js:234
+#: build/network.js:236
 msgid "Main site of a language group"
 msgstr ""
 
-#: build/network.js:234
+#: build/network.js:236
 msgid "New network items of these sites will come from this hub. Network items they already hold keep their own hub."
 msgstr ""
 
-#: build/network.js:234
-#: build/network.js:245
+#: build/network.js:236
+#: build/network.js:247
 msgid "Cancel"
 msgstr ""
 
-#: build/network.js:234
+#: build/network.js:236
 msgid "Save"
 msgstr ""
 
 #. translators: %d: number of sites.
-#: build/network.js:235
+#: build/network.js:237
 #, js-format
 msgid "%d site can now use network media."
 msgid_plural "%d sites can now use network media."
@@ -747,7 +746,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of sites.
-#: build/network.js:236
+#: build/network.js:238
 #, js-format
 msgid "%d site can no longer add network media. Network media already in use there keeps working."
 msgid_plural "%d sites can no longer add network media. Network media already in use there keeps working."
@@ -755,184 +754,184 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: site name.
-#: build/network.js:237
+#: build/network.js:239
 #, js-format
 msgid "%s is now a media hub: it can share items of its media library with the sites that use it."
 msgstr ""
 
 #. translators: %s: site name.
-#: build/network.js:238
+#: build/network.js:240
 #, js-format
 msgid "%s is no longer a media hub. Its sites now use the main site."
 msgstr ""
 
 #. translators: 1: number of sites, 2: media hub name.
-#: build/network.js:239
+#: build/network.js:241
 #, js-format
 msgid "%1$d site now uses %2$s as media hub."
 msgid_plural "%1$d sites now use %2$s as media hub."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/network.js:239
-#: build/network.js:245
+#: build/network.js:241
 #: build/network.js:247
+#: build/network.js:249
 msgid "Site"
 msgstr ""
 
-#: build/network.js:239
+#: build/network.js:241
 msgid "Address"
 msgstr ""
 
-#: build/network.js:239
+#: build/network.js:241
 msgid "Allow"
 msgstr ""
 
-#: build/network.js:239
+#: build/network.js:241
 msgid "Stop allowing"
 msgstr ""
 
-#: build/network.js:239
+#: build/network.js:241
 msgid "Choose media hub"
 msgstr ""
 
-#: build/network.js:239
+#: build/network.js:241
 msgid "Make media hub"
 msgstr ""
 
-#: build/network.js:239
+#: build/network.js:241
 msgid "Stop being a media hub"
 msgstr ""
 
-#: build/network.js:239
+#: build/network.js:241
 msgid "Media hubs"
 msgstr ""
 
-#: build/network.js:239
+#: build/network.js:241
 msgid "A media hub shares items of its own media library with the sites that use it: they appear in a Network tab of the media dialog. Each site keeps its own title, alternative text, caption and description; the file stays on the hub."
 msgstr ""
 
-#: build/network.js:239
+#: build/network.js:241
 msgid "The main site is always a media hub, and the hub of every site by default. Other sites can be hubs too, for example the main site of each language group, so each group has its own shared media."
 msgstr ""
 
 #. translators: %s: list of sites (name and address), separated by commas.
-#: build/network.js:240
+#: build/network.js:242
 #, js-format
 msgid "A language group names %s as its main site. Turn on “Follow language groups” below so the sites of that group use it as their media hub."
 msgid_plural "Language groups name these main sites: %s. Turn on “Follow language groups” below so the sites of each group use their group’s main site as media hub."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Follow language groups"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Each site of a language group (Windrose Sabir) uses its group’s main site as media hub, and that main site becomes a hub. Groups without a main site, and sites in no group, keep the hub chosen below."
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Each site of a language group now uses its group’s main site as media hub."
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Language groups are no longer followed for media hubs."
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Sites using network media"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "A site that is no longer allowed loses the Network tab, but the network media it already uses keeps working. A site whose hub changes keeps the network items it holds; new ones come from its new hub."
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Before deactivating Windrose Anchors, or exporting one site alone, run Leave safely: it gives each network item a file of its own on its site."
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Search sites"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "No site found."
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Changed on sites"
 msgstr ""
 
-#: build/network.js:240
-#: build/network.js:247
+#: build/network.js:242
+#: build/network.js:249
 msgid "Not found in content"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Duplicates"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Usage record out of date"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Deleted on its media hub"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "No longer shared"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Hidden from other sites (private, or shown only to readers of its draft)"
 msgstr ""
 
-#: build/network.js:240
-#: build/network.js:246
+#: build/network.js:242
+#: build/network.js:248
 msgid "Changed here"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Duplicate"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "In the trash"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Not used by other sites"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Media item"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "File"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Sites using it"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "None"
 msgstr ""
 
-#: build/network.js:240
+#: build/network.js:242
 msgid "Network items"
 msgstr ""
 
-#: build/network.js:240
-#: build/network.js:247
+#: build/network.js:242
+#: build/network.js:249
 msgid "To look at"
 msgstr ""
 
 #. translators: %d: number of network items.
-#: build/network.js:241
+#: build/network.js:243
 #, js-format
 msgid "%d network item with local changes"
 msgid_plural "%d network items with local changes"
@@ -940,7 +939,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of network items.
-#: build/network.js:242
+#: build/network.js:244
 #, js-format
 msgid "%d network item not found in content"
 msgid_plural "%d network items not found in content"
@@ -948,29 +947,29 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of network items.
-#: build/network.js:243
+#: build/network.js:245
 #, js-format
 msgid "%d duplicate"
 msgid_plural "%d duplicates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/network.js:243
-#: build/network.js:246
-#: build/network.js:247
+#: build/network.js:245
+#: build/network.js:248
+#: build/network.js:249
 msgid "Nothing"
 msgstr ""
 
-#: build/network.js:243
+#: build/network.js:245
 msgid "Search shared items"
 msgstr ""
 
-#: build/network.js:243
+#: build/network.js:245
 msgid "No media hub shares media items yet."
 msgstr ""
 
 #. translators: %d: number of network items.
-#: build/network.js:244
+#: build/network.js:246
 #, js-format
 msgid "Delete %d network item from its site? No content there uses it. The file stays on its media hub, and the item can be added again from Media, Network media."
 msgid_plural "Delete %d network items from their sites? No content there uses them. The files stay on their media hubs, and the items can be added again from Media, Network media."
@@ -978,97 +977,97 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: media title, 2: site name.
-#: build/network.js:245
+#: build/network.js:247
 #, js-format
 msgid "%1$s, on %2$s"
 msgstr ""
 
-#: build/network.js:245
+#: build/network.js:247
 msgid "Delete"
 msgstr ""
 
-#: build/network.js:245
 #: build/network.js:247
+#: build/network.js:249
 msgid "Network item"
 msgstr ""
 
-#: build/network.js:245
+#: build/network.js:247
 msgid "Media hub item"
 msgstr ""
 
 #. translators: 1: media item title, 2: media hub name.
-#: build/network.js:246
+#: build/network.js:248
 #, js-format
 msgid "%1$s (on %2$s)"
 msgstr ""
 
-#: build/network.js:246
+#: build/network.js:248
 msgid "Used in"
 msgstr ""
 
 #. translators: %d: number of posts, featured images, logo or icon using the item.
-#: build/network.js:247
+#: build/network.js:249
 #, js-format
 msgid "%d place"
 msgid_plural "%d places"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/network.js:247
+#: build/network.js:249
 msgid "Edit on its site"
 msgstr ""
 
-#: build/network.js:247
+#: build/network.js:249
 msgid "Delete from its site"
 msgstr ""
 
-#: build/network.js:247
+#: build/network.js:249
 msgid "Delete network items"
 msgstr ""
 
-#: build/network.js:247
-#: build/network.js:266
+#: build/network.js:249
+#: build/network.js:268
 msgid "Search network items"
 msgstr ""
 
-#: build/network.js:247
+#: build/network.js:249
 msgid "No site holds network items."
 msgstr ""
 
-#: build/network.js:247
+#: build/network.js:249
 msgid "Ready"
 msgstr ""
 
-#: build/network.js:247
+#: build/network.js:249
 msgid "Cannot be converted"
 msgstr ""
 
-#: build/network.js:247
+#: build/network.js:249
 msgid "New file on its site"
 msgstr ""
 
-#: build/network.js:247
+#: build/network.js:249
 msgid "(renamed: the name exists there)"
 msgstr ""
 
-#: build/network.js:247
+#: build/network.js:249
 msgid "Files to copy"
 msgstr ""
 
 #. translators: 1: number of files, 2: total size.
-#: build/network.js:248
+#: build/network.js:250
 #, js-format
 msgid "%1$d file, %2$s"
 msgid_plural "%1$d files, %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/network.js:248
+#: build/network.js:250
 msgid "Content to update"
 msgstr ""
 
 #. translators: %d: number of posts, pages, templates or patterns.
-#: build/network.js:249
+#: build/network.js:251
 #, js-format
 msgid "%d post"
 msgid_plural "%d posts"
@@ -1076,44 +1075,44 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of network items.
-#: build/network.js:250
+#: build/network.js:252
 #, js-format
 msgid "%d network item deleted from its site."
 msgid_plural "%d network items deleted from their sites."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/network.js:250
+#: build/network.js:252
 msgid "Reading the sites…"
 msgstr ""
 
 #. translators: 1: number of media hubs, 2: number of shared items, 3: number of items used by other sites, 4: number of network items, 5: number of sites.
-#: build/network.js:251
+#: build/network.js:253
 #, js-format
 msgid "%1$d media hubs share %2$d media items; other sites use %3$d of them. Those sites hold %4$d network items in all, on %5$d sites."
 msgstr ""
 
 #. translators: 1: name and address of the only media hub (the network's main site), 2: number of shared items, 3: number of items used by other sites, 4: number of network items, 5: number of sites.
-#: build/network.js:252
+#: build/network.js:254
 #, js-format
 msgid "%1$s shares %2$d media items; other sites use %3$d of them. Those sites hold %4$d network items in all, on %5$d sites."
 msgstr ""
 
-#: build/network.js:252
+#: build/network.js:254
 msgid "“Not found in content” means the item appears in no post, page, template, featured image, site logo or icon of its site, for example because it was picked in the media dialog and then not inserted. It is a hint: a reference typed by hand is not seen."
 msgstr ""
 
-#: build/network.js:252
-#: build/network.js:266
+#: build/network.js:254
+#: build/network.js:268
 msgid "Check again"
 msgstr ""
 
-#: build/network.js:252
+#: build/network.js:254
 msgid "Repair usage records"
 msgstr ""
 
 #. translators: %d: number of media items.
-#: build/network.js:253
+#: build/network.js:255
 #, js-format
 msgid "The usage record of %d media item was repaired."
 msgid_plural "The usage records of %d media items were repaired."
@@ -1121,35 +1120,35 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of media items.
-#: build/network.js:254
+#: build/network.js:256
 #, js-format
 msgid "The usage record of %d media item does not match what the sites hold. Windrose Anchors uses this record to refuse deleting items that sites use. Repairing rewrites it from the sites."
 msgid_plural "The usage records of %d media items do not match what the sites hold. Windrose Anchors uses these records to refuse deleting items that sites use. Repairing rewrites them from the sites."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/network.js:254
+#: build/network.js:256
 msgid "Shared items"
 msgstr ""
 
-#: build/network.js:254
+#: build/network.js:256
 msgid "Network items on sites"
 msgstr ""
 
-#: build/network.js:254
+#: build/network.js:256
 msgid "Checking the network items of every site (dry run)…"
 msgstr ""
 
-#: build/network.js:254
+#: build/network.js:256
 msgid "Leave safely gives each network item a file of its own: the file and its sizes are copied from its media hub into the uploads folder of the site that uses it, the item becomes a normal media item there (same ID, title, alternative text, caption and description), and the content of that site points to the copies. The media hubs’ files are not changed."
 msgstr ""
 
-#: build/network.js:254
+#: build/network.js:256
 msgid "Run it before deactivating Windrose Anchors (for every site), or before exporting one site alone or moving it out of the network (for that site). Without it, network items have no file once Windrose Anchors is off."
 msgstr ""
 
 #. translators: %d: number of network items.
-#: build/network.js:255
+#: build/network.js:257
 #, js-format
 msgid "%d network item is now a normal media item of its site."
 msgid_plural "%d network items are now normal media items of their sites."
@@ -1157,39 +1156,39 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of posts, pages, templates or patterns.
-#: build/network.js:256
+#: build/network.js:258
 #, js-format
 msgid "Content updated in %d post."
 msgid_plural "Content updated in %d posts."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/network.js:256
+#: build/network.js:258
 msgid "No site holds network items: nothing depends on Windrose Anchors. It can be deactivated without breaking any site."
 msgstr ""
 
-#: build/network.js:256
+#: build/network.js:258
 msgid "Plugins"
 msgstr ""
 
-#: build/network.js:256
+#: build/network.js:258
 msgid "Network items of"
 msgstr ""
 
 #. translators: %d: number of network items.
-#: build/network.js:257
+#: build/network.js:259
 #, js-format
 msgid "Every site (%d)"
 msgstr ""
 
 #. translators: 1: site name, 2: number of network items.
-#: build/network.js:258
+#: build/network.js:260
 #, js-format
 msgid "%1$s (%2$d)"
 msgstr ""
 
 #. translators: %d: number of network items.
-#: build/network.js:259
+#: build/network.js:261
 #, js-format
 msgid "Ready: %d network item."
 msgid_plural "Ready: %d network items."
@@ -1197,7 +1196,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: total size.
-#: build/network.js:260
+#: build/network.js:262
 #, js-format
 msgid "%1$d file to copy (%2$s)."
 msgid_plural "%1$d files to copy (%2$s)."
@@ -1205,7 +1204,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of posts, pages, templates or patterns.
-#: build/network.js:261
+#: build/network.js:263
 #, js-format
 msgid "Content to update in %d post."
 msgid_plural "Content to update in %d posts."
@@ -1213,7 +1212,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of network items.
-#: build/network.js:262
+#: build/network.js:264
 #, js-format
 msgid "%d cannot be converted (see the table)."
 msgid_plural "%d cannot be converted (see the table)."
@@ -1221,31 +1220,31 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: size needed, 2: free space.
-#: build/network.js:263
+#: build/network.js:265
 #, js-format
 msgid "Not enough disk space: %1$s needed, %2$s free."
 msgstr ""
 
-#: build/network.js:263
+#: build/network.js:265
 msgid "First remove the Network tab from every site (no new network items while converting)"
 msgstr ""
 
 #. translators: %s: site name.
-#: build/network.js:264
+#: build/network.js:266
 #, js-format
 msgid "First remove the Network tab from %s (no new network items while converting)"
 msgstr ""
 
-#: build/network.js:264
+#: build/network.js:266
 msgid "I have a backup of the database and of the uploads folder"
 msgstr ""
 
-#: build/network.js:264
+#: build/network.js:266
 msgid "Converting network items…"
 msgstr ""
 
 #. translators: %d: number of network items.
-#: build/network.js:265
+#: build/network.js:267
 #, js-format
 msgid "%d network item converted."
 msgid_plural "%d network items converted."
@@ -1253,13 +1252,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of network items.
-#: build/network.js:266
+#: build/network.js:268
 #, js-format
 msgid "Convert %d network item"
 msgid_plural "Convert %d network items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/network.js:266
+#: build/network.js:268
 msgid "Converting network items"
 msgstr ""

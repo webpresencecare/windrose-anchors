@@ -9,7 +9,7 @@
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { expectAccessible, recordExternal, HOST, defaultHubs, WP_CLI_PATH, testData } from './helpers.mjs';
+import { expectAccessible, recordExternal, HOST, defaultHubs, WP_CLI_PATH, testData, either } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
 const HUB_UPLOADS = `${ BASE }/wp-content/uploads/`;
@@ -117,7 +117,7 @@ test( 'fr: the Network source inserts the site’s own network item, not a copy'
 	const errors = watchErrors( page );
 	const external = recordExternal( page );
 	await openMediaSources( page, '/fr/' );
-	await page.getByRole( 'menuitemradio', { name: 'Network images' } ).click();
+	await page.getByRole( 'menuitemradio', { name: either( 'Network images' ) } ).click();
 	const item = page.getByRole( 'gridcell', { name: TITLE } ).first();
 	await expect( item ).toBeVisible();
 	await expectAccessible( page, '.block-editor-inserter__media-panel' );
@@ -156,7 +156,7 @@ test( 'fr: the Network source inserts the site’s own network item, not a copy'
 test( 'fr: inserting the same item again reuses the network item', async ( { page } ) => {
 	const errors = watchErrors( page );
 	await openMediaSources( page, '/fr/' );
-	await page.getByRole( 'menuitemradio', { name: 'Network images' } ).click();
+	await page.getByRole( 'menuitemradio', { name: either( 'Network images' ) } ).click();
 	const reused = page.waitForResponse( ( r ) => r.url().includes( 'windrose-anchors/v1/proxies' ) );
 	await page.getByRole( 'gridcell', { name: TITLE } ).first().getByRole( 'button' ).first().click();
 	expect( ( await reused ).status() ).toBe( 200 );
@@ -176,7 +176,7 @@ test( 'ar: the Network source in a right-to-left editor (WCAG 2.2 AA)', async ( 
 	// Labels are in Arabic here: the Media tab by its ID, the source menu by its place.
 	await page.locator( '[role="tab"][id$="-media"]' ).click();
 	await page.locator( '.block-editor-inserter__media-panel button[aria-haspopup="menu"]' ).first().click();
-	await page.getByRole( 'menuitemradio', { name: 'Network images' } ).click();
+	await page.getByRole( 'menuitemradio', { name: either( 'Network images' ) } ).click();
 	await expect( page.getByRole( 'gridcell', { name: TITLE } ).first() ).toBeVisible();
 	await expectAccessible( page, '.block-editor-inserter__media-panel' );
 	expect( errors ).toEqual( [] );
@@ -190,7 +190,7 @@ test( 'social: a site that is not allowed has no Network source', async ( { page
 	if ( await menu.count() ) {
 		await menu.click();
 		await expect( page.getByRole( 'menuitemradio' ).first() ).toBeVisible();
-		await expect( page.getByRole( 'menuitemradio', { name: 'Network images' } ) ).toHaveCount( 0 );
+		await expect( page.getByRole( 'menuitemradio', { name: either( 'Network images' ) } ) ).toHaveCount( 0 );
 	}
 	expect( await page.evaluate( () => window.windroseAnchorsInserter ) ).toBeUndefined();
 } );

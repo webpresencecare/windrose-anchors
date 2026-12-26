@@ -20,7 +20,11 @@ import './library.scss';
 const data = window.windroseAnchorsLibrary || {};
 
 const STATUSES = [
-	{ value: 'yes', label: __( 'On this site', 'windrose-anchors' ) },
+	{
+		value: 'yes',
+		/* translators: Status of a network media item that this site already holds; also a filter of the list. */
+		label: __( 'On this site', 'windrose-anchors' ),
+	},
 	{ value: 'no', label: __( 'Not on this site yet', 'windrose-anchors' ) },
 ];
 

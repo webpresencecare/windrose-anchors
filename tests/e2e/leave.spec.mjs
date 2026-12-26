@@ -9,7 +9,7 @@
 import { existsSync, readdirSync, rmdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { expectAccessible, HOST, USER, defaultHubs, WP_CLI_PATH, siteUploads, testData } from './helpers.mjs';
+import { expectAccessible, HOST, USER, defaultHubs, WP_CLI_PATH, siteUploads, testData, either } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
 const SLUG = 'anchors-e2e';
@@ -147,7 +147,7 @@ async function lookAtPost( page ) {
 test( 'Usage lists the shared item, the site using it and where (WCAG 2.2 AA)', async ( { page } ) => {
 	const errors = watchErrors( page );
 	await page.goto( '/wp-admin/network/admin.php?page=windrose-anchors-usage' );
-	await expect( page.getByRole( 'heading', { level: 1, name: 'Network media usage' } ) ).toBeVisible();
+	await expect( page.getByRole( 'heading', { level: 1, name: either( 'Network media usage' ) } ) ).toBeVisible();
 	await page.getByRole( 'searchbox' ).fill( TITLE );
 	const row = page.getByRole( 'row' ).filter( { hasText: TITLE } );
 	await expect( row ).toHaveCount( 1 );
@@ -155,7 +155,7 @@ test( 'Usage lists the shared item, the site using it and where (WCAG 2.2 AA)', 
 	await page.waitForLoadState( 'networkidle' );
 	await expectAccessible( page, '#windrose-anchors-app' );
 
-	await page.getByRole( 'tab', { name: 'Network items on sites' } ).click();
+	await page.getByRole( 'tab', { name: either( 'Network items on sites' ) } ).click();
 	await page.getByRole( 'searchbox' ).fill( TITLE );
 	const proxyRow = page.getByRole( 'row' ).filter( { hasText: 'Anchors e2e' } ).filter( { hasText: TITLE } );
 	await expect( proxyRow ).toContainText( '2 places' );
@@ -164,23 +164,23 @@ test( 'Usage lists the shared item, the site using it and where (WCAG 2.2 AA)', 
 	// The unused one can be deleted from its site, after a confirmation; the used one cannot.
 	await page.getByRole( 'searchbox' ).fill( 'Anchors e2e unused canola' );
 	const unusedRow = page.getByRole( 'row' ).filter( { hasText: 'Anchors e2e unused canola' } );
-	await expect( unusedRow ).toContainText( 'Not found in content' );
+	await expect( unusedRow ).toContainText( either( 'Not found in content' ) );
 	await unusedRow.getByRole( 'button', { name: 'Actions' } ).click();
-	await page.getByRole( 'menuitem', { name: 'Delete from its site' } ).click();
-	const dialog = page.getByRole( 'dialog', { name: 'Delete network items' } );
+	await page.getByRole( 'menuitem', { name: either( 'Delete from its site' ) } ).click();
+	const dialog = page.getByRole( 'dialog', { name: either( 'Delete network items' ) } );
 	await expect( dialog ).toContainText( 'The file stays on its media hub' );
 	// Check once the dialog has finished fading in (axe would measure half-transparent text).
 	await page.waitForFunction( () => document.getAnimations().every( ( animation ) => animation.playState !== 'running' ) );
 	await expectAccessible( page, '[role="dialog"]' );
-	await dialog.getByRole( 'button', { name: 'Delete' } ).click();
+	await dialog.getByRole( 'button', { name: either( 'Delete' ) } ).click();
 	await expect( page.locator( '.components-notice' ) ).toContainText( '1 network item deleted from its site.' );
 	expect( () => wpAt( PATH, 'post', 'get', String( state.unused ), '--field=ID' ) ).toThrow();
 	expect( () => wpAt( '/', 'post', 'meta', 'get', String( state.unusedHub ), '_windrose_anchors_usage' ) ).toThrow();
 	// A used item has "Edit on its site" only (so no Actions menu at all).
 	await page.getByRole( 'searchbox' ).fill( TITLE );
-	await expect( proxyRow.getByRole( 'button', { name: 'Edit on its site' } ) ).toBeVisible();
+	await expect( proxyRow.getByRole( 'button', { name: either( 'Edit on its site' ) } ) ).toBeVisible();
 	await expect( proxyRow.getByRole( 'button', { name: 'Actions' } ) ).toHaveCount( 0 );
-	await expect( proxyRow.getByRole( 'button', { name: 'Delete from its site' } ) ).toHaveCount( 0 );
+	await expect( proxyRow.getByRole( 'button', { name: either( 'Delete from its site' ) } ) ).toHaveCount( 0 );
 
 	// The network Plugins screen warns before deactivation.
 	await page.goto( '/wp-admin/network/plugins.php' );
@@ -198,19 +198,19 @@ test( 'Leave safely: the site renders identically after deactivation', async ( {
 
 	// Dry run, one site only, then convert.
 	await page.goto( '/wp-admin/network/admin.php?page=windrose-anchors-leave' );
-	await expect( page.getByRole( 'heading', { level: 1, name: 'Leave safely' } ) ).toBeVisible();
-	const scope = page.getByLabel( 'Network items of' );
+	await expect( page.getByRole( 'heading', { level: 1, name: either( 'Leave safely' ) } ) ).toBeVisible();
+	const scope = page.getByLabel( either( 'Network items of' ) );
 	await expect( scope ).toBeVisible();
 	await scope.selectOption( String( state.site ) );
 	const row = page.getByRole( 'row' ).filter( { hasText: TITLE } );
-	await expect( row ).toContainText( 'Ready' );
+	await expect( row ).toContainText( either( 'Ready' ) );
 	await expect( row ).toContainText( '1 post' );
 	await expect( page.getByText( /^Ready: 1 network item\./ ) ).toBeVisible();
 	await page.waitForLoadState( 'networkidle' );
 	await expectAccessible( page, '#windrose-anchors-app' );
 	const convert = page.getByRole( 'button', { name: 'Convert 1 network item' } );
 	await expect( convert ).toBeDisabled();
-	await page.getByLabel( 'I have a backup of the database and of the uploads folder' ).check();
+	await page.getByLabel( either( 'I have a backup of the database and of the uploads folder' ) ).check();
 	await convert.click();
 	await expect( page.locator( '.components-notice.is-success' ) ).toContainText( '1 network item is now a normal media item of its site. Content updated in 1 post.' );
 
@@ -251,7 +251,7 @@ test( 'Leave safely: the site renders identically after deactivation', async ( {
 
 	// The test site holds no network item any more.
 	await page.goto( '/wp-admin/network/admin.php?page=windrose-anchors-leave' );
-	await expect( page.getByLabel( 'Network items of' ).locator( 'option', { hasText: 'Anchors e2e' } ) ).toHaveCount( 0 );
+	await expect( page.getByLabel( either( 'Network items of' ) ).locator( 'option', { hasText: 'Anchors e2e' } ) ).toHaveCount( 0 );
 	expect( errors ).toEqual( [] );
 } );
 

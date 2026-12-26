@@ -9,7 +9,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { HOST, defaultHubs, WP_CLI_PATH, testData } from './helpers.mjs';
+import { HOST, defaultHubs, WP_CLI_PATH, testData, either } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
 const HUB_UPLOADS = `${ BASE }/wp-content/uploads/`;
@@ -125,7 +125,7 @@ for ( const [ key, source ] of [
 		await page.locator( '.editor-document-tools__inserter-toggle' ).click();
 		await page.locator( '[role="tab"][id$="-media"]' ).click();
 		await page.locator( '.block-editor-inserter__media-panel button[aria-haspopup="menu"]' ).first().click();
-		await page.getByRole( 'menuitemradio', { name: source } ).click();
+		await page.getByRole( 'menuitemradio', { name: either( source ) } ).click();
 		const created = page.waitForResponse( ( r ) => r.url().includes( 'windrose-anchors/v1/proxies' ) && r.request().method() === 'POST' );
 		await page.getByRole( 'gridcell', { name: FILES[ key ].title } ).first().getByRole( 'button' ).first().click();
 		const proxy = ( await ( await created ).json() ).id;
@@ -149,7 +149,7 @@ for ( const [ key, blockName ] of [
 		await page.evaluate( ( name ) => window.wp.data.dispatch( 'core/block-editor' ).insertBlocks( window.wp.blocks.createBlock( name ) ), blockName );
 		await page.frameLocator( 'iframe[name="editor-canvas"]' ).getByRole( 'button', { name: LIBRARY } ).click();
 		const modal = page.locator( '.media-modal:visible' );
-		await modal.getByRole( 'tab', { name: 'Network' } ).click();
+		await modal.getByRole( 'tab', { name: either( 'Network' ) } ).click();
 		const item = modal.locator( `li.attachment[data-id="-${ state.hubs[ key ] }"]` );
 		await expect( item ).toBeVisible();
 		if ( key !== 'pdf' ) {
@@ -179,7 +179,7 @@ test( 'a media dialog opened the way other plugins open it has the Network tab',
 		window.windroseTestFrame.open();
 	} );
 	const modal = page.locator( '.media-modal:visible' );
-	await modal.getByRole( 'tab', { name: 'Network' } ).click();
+	await modal.getByRole( 'tab', { name: either( 'Network' ) } ).click();
 	await modal.locator( `li.attachment[data-id="-${ state.hubs.video }"]` ).click();
 	await expect( modal.locator( 'li.attachment[aria-checked="true"]' ) ).toHaveCount( 1 );
 	await modal.locator( '.media-button-select' ).click();
@@ -193,7 +193,7 @@ test( 'inserter: an image dragged into the post becomes the site’s network ite
 	await page.locator( '.editor-document-tools__inserter-toggle' ).click();
 	await page.locator( '[role="tab"][id$="-media"]' ).click();
 	await page.locator( '.block-editor-inserter__media-panel button[aria-haspopup="menu"]' ).first().click();
-	await page.getByRole( 'menuitemradio', { name: 'Network images' } ).click();
+	await page.getByRole( 'menuitemradio', { name: either( 'Network images' ) } ).click();
 	const preview = page.getByRole( 'gridcell', { name: FILES.image.title } ).first().locator( '.block-editor-inserter__media-grid__preview' );
 	await expect( preview ).toBeVisible();
 	const target = page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '.block-editor-default-block-appender, .block-editor-block-list__layout' ).first();

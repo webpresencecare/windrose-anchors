@@ -7,7 +7,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { expectAccessible, HOST, WP_CLI_PATH, siteUploads, testData } from './helpers.mjs';
+import { expectAccessible, HOST, WP_CLI_PATH, siteUploads, testData, either, eitherThen } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
 const IMAGE = testData( 'images/canola.jpg' );
@@ -86,19 +86,19 @@ async function rowAction( page, slug, name ) {
 
 test( 'network admin makes a site a media hub and chooses it for another site (WCAG 2.2 AA)', async ( { page } ) => {
 	await page.goto( '/wp-admin/network/admin.php?page=windrose-anchors' );
-	await expect( page.getByRole( 'heading', { name: 'Media hubs' } ) ).toBeVisible();
-	await expect( row( page, 'hubs-e2e-hub' ) ).toContainText( 'Not allowed' );
+	await expect( page.getByRole( 'heading', { name: either( 'Media hubs' ) } ) ).toBeVisible();
+	await expect( row( page, 'hubs-e2e-hub' ) ).toContainText( either( 'Not allowed' ) );
 
 	await rowAction( page, 'hubs-e2e-hub', 'Make media hub' );
 	await expect( page.locator( '.components-notice' ).getByText( 'Hubs e2e hub is now a media hub' ) ).toBeVisible();
-	await expect( row( page, 'hubs-e2e-hub' ) ).toContainText( 'Media hub' );
+	await expect( row( page, 'hubs-e2e-hub' ) ).toContainText( either( 'Media hub' ) );
 	await expect( page.locator( '.windrose-anchors__hubs' ) ).toContainText( 'Hubs e2e hub' );
 
 	await rowAction( page, 'hubs-e2e-site', 'Choose media hub' );
-	const dialog = page.getByRole( 'dialog', { name: 'Choose media hub' } );
+	const dialog = page.getByRole( 'dialog', { name: either( 'Choose media hub' ) } );
 	await expectAccessible( page, '[role="dialog"]' );
-	await dialog.getByLabel( 'Media hub' ).selectOption( { label: `Hubs e2e hub (${ HOST }/hubs-e2e-hub)` } );
-	await dialog.getByRole( 'button', { name: 'Save' } ).click();
+	await dialog.getByLabel( either( 'Media hub' ) ).selectOption( { label: `Hubs e2e hub (${ HOST }/hubs-e2e-hub)` } );
+	await dialog.getByRole( 'button', { name: either( 'Save' ) } ).click();
 	await expect( page.locator( '.components-notice' ).getByText( '1 site now uses Hubs e2e hub' ) ).toBeVisible();
 	await expect( row( page, 'hubs-e2e-site' ) ).toContainText( 'Hubs e2e hub' );
 	await expectAccessible( page, '#windrose-anchors-app' );
@@ -111,7 +111,7 @@ test( 'network admin makes a site a media hub and chooses it for another site (W
 test( 'the site adds an item of its own hub; the file stays on that hub', async ( { page, request } ) => {
 	await page.goto( '/hubs-e2e-site/wp-admin/upload.php?page=windrose-anchors-network' );
 	await expect( page.locator( '.windrose-anchors-library > p' ) ).toContainText( 'Hubs e2e hub' );
-	const add = page.getByRole( 'button', { name: `Add to this site ${ TITLE }` } );
+	const add = page.getByRole( 'button', { name: eitherThen( 'Add to this site', TITLE ) } );
 	await expect( add ).toBeVisible();
 	await add.click();
 	await expect( page.locator( '.components-notice' ).getByText( '1 media item added to this site.' ) ).toBeVisible();
@@ -135,7 +135,7 @@ test( 'a hub whose items are used cannot stop being one', async ( { page } ) => 
 	await page.goto( '/wp-admin/network/admin.php?page=windrose-anchors' );
 	await rowAction( page, 'hubs-e2e-hub', 'Stop being a media hub' );
 	await expect( page.locator( '.components-notice' ).getByText( 'Other sites use media items of Hubs e2e hub' ) ).toBeVisible();
-	await expect( row( page, 'hubs-e2e-hub' ) ).toContainText( 'Media hub' );
+	await expect( row( page, 'hubs-e2e-hub' ) ).toContainText( either( 'Media hub' ) );
 } );
 
 test( 'follow language groups: the group’s main site becomes the hub of its sites', async ( { page } ) => {
@@ -148,7 +148,7 @@ test( 'follow language groups: the group’s main site becomes the hub of its si
 
 	await page.goto( '/wp-admin/network/admin.php?page=windrose-anchors' );
 	await expect( row( page, 'hubs-e2e-site' ) ).not.toContainText( 'Hubs e2e hub' );
-	const toggle = page.getByRole( 'checkbox', { name: 'Follow language groups' } );
+	const toggle = page.getByRole( 'checkbox', { name: either( 'Follow language groups' ) } );
 	await expect( toggle ).not.toBeChecked();
 	await expect( page.locator( '.windrose-anchors__notice' ).filter( { hasText: 'as its main site' } ) ).toContainText( 'Hubs e2e hub' );
 	await toggle.click();

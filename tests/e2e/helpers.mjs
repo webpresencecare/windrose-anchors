@@ -6,6 +6,7 @@
  * test library, for the test media files).
  */
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 
@@ -103,4 +104,99 @@ export function defaultHubs() {
 			}
 		}
 	};
+}
+
+/**
+ * The plugin's French translation, text by text (languages/windrose-anchors-fr_FR.po; texts with a context or a plural are left
+ * out): some pages of these tests are on a French site, where the plugin's own texts show in French.
+ */
+const FRENCH = ( () => {
+	const texts = new Map();
+	let file = '';
+	try {
+		file = readFileSync( new URL( '../../languages/windrose-anchors-fr_FR.po', import.meta.url ), 'utf8' );
+	} catch {
+		return texts;
+	}
+	for ( const entry of file.split( /\n\s*\n/ ) ) {
+		if ( /^msgctxt /m.test( entry ) ) {
+			continue;
+		}
+		const part = ( name ) => {
+			const found = entry.match( new RegExp( `^${ name } ((?:".*"\\n?)+)`, 'm' ) );
+			return found ? found[ 1 ].split( '\n' ).filter( Boolean ).map( ( line ) => JSON.parse( line ) ).join( '' ) : '';
+		};
+		const english = part( 'msgid' );
+		const french = part( 'msgstr(?:\\[0\\])?' );
+		if ( english && french && english !== french ) {
+			texts.set( english, french );
+		}
+	}
+	return texts;
+} )();
+
+/**
+ * A text of the plugin as a page may show it: in English, or in French on a French site.
+ *
+ * @param {string}  text  The English text, as in the source.
+ * @param {boolean} exact Whole text (true), or part of it without regard to capitals (as Playwright reads a string).
+ * @return {string|RegExp} The text itself when it has no other French form.
+ */
+export function either( text, exact = false ) {
+	const french = FRENCH.get( text );
+	if ( ! french ) {
+		return text;
+	}
+	const both = [ text, french ].map( ( one ) => one.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) ).join( '|' );
+	return exact ? new RegExp( `^(?:${ both })$` ) : new RegExp( both, 'i' );
+}
+
+/**
+ * The start of a text of the plugin, up to its first %s, as a page may show it: in English or in French.
+ *
+ * @param {string}  text    The English text with a %s, as in the source.
+ * @param {boolean} atStart Only at the very start (true), or anywhere in a longer text.
+ * @return {RegExp} Matches a text that starts (or holds) either form.
+ */
+export function eitherStart( text, atStart = true ) {
+	const forms = [ text, FRENCH.get( text ) ?? text ].map( ( one ) => one.split( '%s' )[ 0 ].replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) );
+	return new RegExp( `${ atStart ? '^' : '' }(?:${ forms.join( '|' ) })` );
+}
+
+/**
+ * A text of the plugin followed by something else (a title, for example), as a page may show it: the text in English
+ * or in French, then the rest.
+ *
+ * @param {string} text The English text, as in the source.
+ * @param {string} rest What follows it.
+ * @return {RegExp} Matches either form, without regard to capitals.
+ */
+export function eitherThen( text, rest ) {
+	const escape = ( one ) => one.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+	return new RegExp( `(?:${ [ text, FRENCH.get( text ) ?? text ].map( escape ).join( '|' ) })\\s*${ escape( rest ) }`, 'i' );
+}
+
+/**
+ * The English and French forms of a text of the plugin, as the alternatives of a regular expression: "(?:a|b)".
+ *
+ * @param {string} text The English text, as in the source.
+ * @return {string} For use inside `new RegExp()`.
+ */
+export function forms( text ) {
+	return `(?:${ [ text, FRENCH.get( text ) ?? text ].map( ( one ) => one.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) ).join( '|' ) })`;
+}
+
+/**
+ * Chooses the option of a select whose text is a text of the plugin, in English or in French.
+ *
+ * @param {import('@playwright/test').Locator} select The select.
+ * @param {string}                             text   The option's English text, as in the source.
+ */
+export async function chooseEither( select, text ) {
+	const value = await select.evaluate(
+		( element, texts ) => [ ...element.options ].find( ( option ) => texts.includes( option.textContent.trim() ) )?.value,
+		[ text, FRENCH.get( text ) ?? text ]
+	);
+	expect( value, `An option "${ text }"` ).toBeDefined();
+	await select.selectOption( value );
 }

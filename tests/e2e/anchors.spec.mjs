@@ -8,7 +8,7 @@
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
-import { expectAccessible, recordExternal, HOST, USER, defaultHubs, WP_CLI_PATH, testData } from './helpers.mjs';
+import { expectAccessible, recordExternal, HOST, USER, defaultHubs, WP_CLI_PATH, testData, either, eitherStart, eitherThen, chooseEither, forms } from './helpers.mjs';
 
 const BASE = `https://${ HOST }`;
 const HUB_UPLOADS = `${ BASE }/wp-content/uploads/`;
@@ -107,20 +107,20 @@ test( 'network admin allows the French and Arabic sites (keyboard, WCAG 2.2 AA)'
 	await expect( page.getByRole( 'heading', { level: 1, name: 'Windrose Anchors' } ) ).toBeVisible();
 	const row = ( address ) => page.getByRole( 'row' ).filter( { hasText: `${ HOST }${ address }` } );
 	await expect( row( '/fr/' ) ).toBeVisible();
-	await expect( page.getByRole( 'row' ).filter( { hasText: 'Main site, always a media hub' } ) ).toHaveCount( 1 );
+	await expect( page.getByRole( 'row' ).filter( { hasText: either( 'Main site, always a media hub' ) } ) ).toHaveCount( 1 );
 	await page.waitForLoadState( 'networkidle' );
 	await expectAccessible( page, '#windrose-anchors-app' );
 
 	wpAt( '/', 'site', 'option', 'update', 'windrose_anchors_sites', '[]', '--format=json' );
 	await page.reload();
-	await row( '/fr/' ).getByRole( 'button', { name: 'Allow' } ).click();
+	await row( '/fr/' ).getByRole( 'button', { name: either( 'Allow' ) } ).click();
 	await expect( page.locator( '.components-notice' ).getByText( '1 site can now use network media.' ) ).toBeVisible();
 	// Keyboard only for the Arabic site.
-	await row( '/ar/' ).getByRole( 'button', { name: 'Allow' } ).focus();
+	await row( '/ar/' ).getByRole( 'button', { name: either( 'Allow' ) } ).focus();
 	await page.keyboard.press( 'Enter' );
-	await expect( row( '/ar/' ) ).toContainText( 'Allowed' );
+	await expect( row( '/ar/' ) ).toContainText( either( 'Allowed' ) );
 	expect( JSON.parse( wpAt( '/', 'site', 'option', 'get', 'windrose_anchors_sites', '--format=json' ) ) ).toEqual( [ 2, 3 ] );
-	await expect( row( '/social/' ) ).toContainText( 'Not allowed' );
+	await expect( row( '/social/' ) ).toContainText( either( 'Not allowed' ) );
 
 	expect( errors ).toEqual( [] );
 	expect( external ).toEqual( [] );
@@ -129,11 +129,11 @@ test( 'network admin allows the French and Arabic sites (keyboard, WCAG 2.2 AA)'
 test( 'the main site shares the image from the media list', async ( { page } ) => {
 	await page.goto( '/wp-admin/upload.php?mode=list' );
 	const row = page.locator( `#post-${ state.hub }` );
-	await expect( row.locator( '.column-windrose_anchors' ) ).toContainText( 'Not shared' );
+	await expect( row.locator( '.column-windrose_anchors' ) ).toContainText( either( 'Not shared' ) );
 	await row.hover();
 	await row.getByRole( 'link', { name: 'Share “Anchors e2e canola” with the network' } ).click();
-	await expect( page.locator( '.notice-success' ) ).toContainText( 'The media item is shared with the network.' );
-	await expect( page.locator( `#post-${ state.hub } .column-windrose_anchors` ) ).toHaveText( 'Shared' );
+	await expect( page.locator( '.notice-success' ) ).toContainText( either( 'The media item is shared with the network.' ) );
+	await expect( page.locator( `#post-${ state.hub } .column-windrose_anchors` ) ).toHaveText( either( 'Shared', true ) );
 	expect( wpAt( '/', 'post', 'meta', 'get', String( state.hub ), '_windrose_anchors_shared' ) ).toBe( '1' );
 } );
 
@@ -146,14 +146,14 @@ test( 'the main site: bulk Stop sharing and Share, and the Network filter', asyn
 	await page.goto( '/wp-admin/upload.php?mode=list' );
 	await bulk( 'windrose_anchors_unshare' );
 	await expect( page.locator( '.notice-success' ) ).toContainText( '1 media item is no longer shared with the network.' );
-	await expect( page.locator( `#post-${ state.hub } .column-windrose_anchors` ) ).toContainText( 'Not shared' );
+	await expect( page.locator( `#post-${ state.hub } .column-windrose_anchors` ) ).toContainText( either( 'Not shared' ) );
 	expect( page.url() ).not.toContain( 'windrose_anchors_unshared' );
 	await bulk( 'windrose_anchors_share' );
 	await expect( page.locator( '.notice-success' ) ).toContainText( '1 media item is shared with the network.' );
-	await expect( page.locator( `#post-${ state.hub } .column-windrose_anchors` ) ).toHaveText( 'Shared' );
+	await expect( page.locator( `#post-${ state.hub } .column-windrose_anchors` ) ).toHaveText( either( 'Shared', true ) );
 
 	const filter = async ( label ) => {
-		await page.getByLabel( 'Filter by network media' ).selectOption( { label } );
+		await chooseEither( page.getByLabel( either( 'Filter by network media' ) ), label );
 		await page.locator( '#post-query-submit' ).click();
 	};
 	await filter( 'Shared with the network' );
@@ -166,8 +166,8 @@ test( 'the main site: bulk Stop sharing and Share, and the Network filter', asyn
 test( 'ar: Media, Network media adds the image to the site (WCAG 2.2 AA)', async ( { page } ) => {
 	const errors = watchErrors( page );
 	await page.goto( '/ar/wp-admin/upload.php?page=windrose-anchors-network' );
-	await expect( page.getByRole( 'heading', { level: 1, name: 'Network media' } ) ).toBeVisible();
-	const add = page.getByRole( 'button', { name: 'Add to this site Anchors e2e canola' } );
+	await expect( page.getByRole( 'heading', { level: 1, name: either( 'Network media' ) } ) ).toBeVisible();
+	const add = page.getByRole( 'button', { name: eitherThen( 'Add to this site', 'Anchors e2e canola' ) } );
 	await expect( add ).toBeVisible();
 	await page.waitForLoadState( 'networkidle' );
 	await expectAccessible( page, '#windrose-anchors-library-app' );
@@ -191,8 +191,8 @@ for ( const [ key, site ] of Object.entries( SITES ) ) {
 		await page.frameLocator( 'iframe[name="editor-canvas"]' ).getByRole( 'button', { name: LIBRARY } ).click();
 
 		const modal = page.locator( '.media-modal:visible' );
-		await expect( modal.getByRole( 'tab', { name: 'This site' } ) ).toBeVisible();
-		await modal.getByRole( 'tab', { name: 'Network' } ).click();
+		await expect( modal.getByRole( 'tab', { name: either( 'This site' ) } ) ).toBeVisible();
+		await modal.getByRole( 'tab', { name: either( 'Network' ) } ).click();
 		const item = modal.locator( `li.attachment[data-id="-${ state.hub }"]` );
 		await expect( item ).toBeVisible();
 		if ( key === 'ar' ) {
@@ -206,7 +206,7 @@ for ( const [ key, site ] of Object.entries( SITES ) ) {
 		const proxy = ( await ( await created ).json() ).id;
 		expect( proxy ).toBeGreaterThan( 0 );
 		await expect( modal.locator( `li.attachment[data-id="${ proxy }"]` ) ).toHaveAttribute( 'aria-checked', 'true' );
-		await expect( modal.locator( '.media-sidebar .compat-item' ) ).toContainText( 'From the network' );
+		await expect( modal.locator( '.media-sidebar .compat-item' ) ).toContainText( either( 'From the network' ) );
 		await expect( modal.locator( '.attachment-details .edit-attachment' ) ).toHaveCount( 0 );
 
 		const saved = page.waitForResponse( ( r ) => r.url().includes( 'admin-ajax.php' ) && ( r.request().postData() || '' ).includes( 'action=save-attachment' ) );
@@ -242,7 +242,7 @@ test( 'fr: the featured image dialog has the Network tab too', async ( { page } 
 	await page.evaluate( () => window.wp.data.dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/document' ) );
 	await page.getByRole( 'button', { name: /^(Set featured image|Définir l’image mise en avant)$/ } ).click();
 	const modal = page.locator( '.media-modal:visible' );
-	await modal.getByRole( 'tab', { name: 'Network' } ).click();
+	await modal.getByRole( 'tab', { name: either( 'Network' ) } ).click();
 	// The French item exists already: the network item is swapped for it, no second one is created.
 	const reused = page.waitForResponse( ( r ) => r.url().includes( 'windrose-anchors/v1/proxies' ) );
 	await modal.locator( `li.attachment[data-id="-${ state.hub }"]` ).click();
@@ -265,7 +265,7 @@ for ( const path of [ '/', '/fr/' ] ) {
 			}
 		} );
 		const modal = page.locator( '.media-modal:visible' );
-		const network = modal.getByRole( 'tab', { name: 'Network' } );
+		const network = modal.getByRole( 'tab', { name: either( 'Network' ) } );
 		const items = modal.locator( 'li.attachment' );
 		const hubItem = modal.locator( `li.attachment[data-id="${ state.hub }"], li.attachment[data-id="-${ state.hub }"]` );
 		const featured = page.locator( '.media-edit__picker-button' );
@@ -312,7 +312,7 @@ for ( const path of [ '/', '/fr/' ] ) {
 		for ( const old of [ 'windrose-network', 'windrosenetwork' ] ) {
 			await page.evaluate( ( value ) => window.setUserSetting( 'libraryContent', value ), old );
 			await featured.click();
-			await expect( modal.getByRole( 'tab', { name: 'This site' } ) ).toHaveAttribute( 'aria-selected', 'true' );
+			await expect( modal.getByRole( 'tab', { name: either( 'This site' ) } ) ).toHaveAttribute( 'aria-selected', 'true' );
 			await expect( items.first() ).toBeVisible();
 			await page.keyboard.press( 'Escape' );
 			await expect( modal ).toBeHidden();
@@ -346,7 +346,7 @@ test( 'main site: Replace in the image block opens on the remembered Network tab
 	await page.getByRole( 'menuitem', { name: /Media Library/ } ).click();
 
 	const modal = page.locator( '.media-modal:visible' );
-	await expect( modal.getByRole( 'tab', { name: 'Network' } ) ).toHaveAttribute( 'aria-selected', 'true' );
+	await expect( modal.getByRole( 'tab', { name: either( 'Network' ) } ) ).toHaveAttribute( 'aria-selected', 'true' );
 	const item = modal.locator( `li.attachment[data-id="${ state.hub }"]` );
 	await expect( item ).toHaveCount( 1 );
 	if ( ( await item.getAttribute( 'aria-checked' ) ) !== 'true' ) {
@@ -364,7 +364,7 @@ test( 'main site: a gallery made from the Network tab', async ( { page } ) => {
 	await page.frameLocator( 'iframe[name="editor-canvas"]' ).getByRole( 'button', { name: LIBRARY } ).click();
 
 	const modal = page.locator( '.media-modal:visible' );
-	const network = modal.getByRole( 'tab', { name: 'Network' } );
+	const network = modal.getByRole( 'tab', { name: either( 'Network' ) } );
 	await expect( network ).toBeVisible();
 	if ( ( await network.getAttribute( 'aria-selected' ) ) !== 'true' ) {
 		await network.click();
@@ -401,7 +401,7 @@ test( 'main site: the Network tab loads more items and searches on the server', 
 		await page.frameLocator( 'iframe[name="editor-canvas"]' ).getByRole( 'button', { name: LIBRARY } ).click();
 		const modal = page.locator( '.media-modal:visible' );
 		// The block's placeholder always opens the dialog on "This site".
-		await modal.getByRole( 'tab', { name: 'Network' } ).click();
+		await modal.getByRole( 'tab', { name: either( 'Network' ) } ).click();
 		const items = modal.locator( 'li.attachment' );
 		await expect.poll( () => items.count() ).toBeGreaterThanOrEqual( 40 );
 
@@ -450,7 +450,7 @@ test( 'fr: the image of a draft of the main site is offered to its readers, mark
 			state.extraPosts.push( [ '/fr/', await page.evaluate( () => window.wp.data.select( 'core/editor' ).getCurrentPostId() ) ] );
 			await page.evaluate( () => window.wp.data.dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/document' ) );
 			await page.locator( '.media-edit__picker-button' ).click();
-			const network = modal.getByRole( 'tab', { name: 'Network' } );
+			const network = modal.getByRole( 'tab', { name: either( 'Network' ) } );
 			if ( ( await network.getAttribute( 'aria-selected' ) ) !== 'true' ) {
 				await network.click();
 			}
@@ -458,9 +458,9 @@ test( 'fr: the image of a draft of the main site is offered to its readers, mark
 		};
 
 		await openNetworkTab();
-		await expect( item.locator( '.windrose-anchors-badge' ) ).toHaveText( 'Not published yet' );
-		await expect( item ).toHaveAttribute( 'title', /^Attached to a draft on / );
-		await expect( item ).toHaveAttribute( 'aria-label', /Attached to a draft on / );
+		await expect( item.locator( '.windrose-anchors-badge' ) ).toHaveText( either( 'Not published yet', true ) );
+		await expect( item ).toHaveAttribute( 'title', eitherStart( 'Attached to a draft on %s: only people who can read that draft see this item.' ) );
+		await expect( item ).toHaveAttribute( 'aria-label', eitherStart( 'Attached to a draft on %s: only people who can read that draft see this item.', false ) );
 
 		const created = page.waitForResponse( ( r ) => r.url().includes( 'windrose-anchors/v1/proxies' ) && r.request().method() === 'POST' );
 		await item.click();
@@ -504,7 +504,7 @@ test( 'social: a site that is not allowed has no Network tab', async ( { page } 
 	await page.frameLocator( 'iframe[name="editor-canvas"]' ).getByRole( 'button', { name: LIBRARY } ).click();
 	const modal = page.locator( '.media-modal:visible' );
 	await expect( modal.getByRole( 'tab', { name: LIBRARY } ) ).toHaveAttribute( 'aria-selected', 'true' );
-	await expect( modal.getByRole( 'tab', { name: 'Network' } ) ).toHaveCount( 0 );
+	await expect( modal.getByRole( 'tab', { name: either( 'Network' ) } ) ).toHaveCount( 0 );
 } );
 
 test( 'front end: both sites show the hub file with their own alt text', async ( { page, request } ) => {
@@ -526,22 +526,23 @@ test( 'front end: both sites show the hub file with their own alt text', async (
 
 test( 'fr: Media, Network media shows the image as on this site', async ( { page } ) => {
 	await page.goto( '/fr/wp-admin/upload.php?page=windrose-anchors-network' );
-	const show = page.getByRole( 'link', { name: 'Show Anchors e2e canola' } );
+	// The link's word is part of a longer translated sentence ("On this site <a>Show<title /></a>"): both languages by hand.
+	const show = page.getByRole( 'link', { name: /(Show|Afficher)\s*Anchors e2e canola/ } );
 	await expect( show ).toHaveAttribute( 'href', `${ BASE }/fr/wp-admin/upload.php?item=${ SITES.fr.proxy }` );
-	await expect( page.getByRole( 'button', { name: 'Add to this site Anchors e2e canola' } ) ).toHaveCount( 0 );
+	await expect( page.getByRole( 'button', { name: eitherThen( 'Add to this site', 'Anchors e2e canola' ) } ) ).toHaveCount( 0 );
 } );
 
 test( 'fr: the Media Library marks and filters network items', async ( { page } ) => {
 	await page.goto( '/fr/wp-admin/upload.php?mode=list' );
-	await expect( page.locator( `#post-${ SITES.fr.proxy } .column-windrose_anchors` ) ).toContainText( 'From the network' );
-	await page.getByLabel( 'Filter by network media' ).selectOption( { label: 'Not from the network' } );
+	await expect( page.locator( `#post-${ SITES.fr.proxy } .column-windrose_anchors` ) ).toContainText( either( 'From the network' ) );
+	await chooseEither( page.getByLabel( either( 'Filter by network media' ) ), 'Not from the network' );
 	await page.locator( '#post-query-submit' ).click();
 	await expect( page.locator( `#post-${ SITES.fr.proxy }` ) ).toHaveCount( 0 );
 
 	await page.goto( '/fr/wp-admin/upload.php?mode=grid' );
 	const tile = page.locator( `li.attachment[data-id="${ SITES.fr.proxy }"]` );
-	await expect( tile.locator( '.windrose-anchors-badge' ) ).toHaveText( 'From the network' );
-	await expect( tile ).toHaveAttribute( 'aria-label', 'Anchors e2e canola, From the network' );
+	await expect( tile.locator( '.windrose-anchors-badge' ) ).toHaveText( either( 'From the network', true ) );
+	await expect( tile ).toHaveAttribute( 'aria-label', new RegExp( `^Anchors e2e canola, ${ forms( 'From the network' ) }$` ) );
 	await page.locator( '#media-attachment-filters' ).selectOption( 'windrose-anchors-local' );
 	await expect( tile ).toHaveCount( 0 );
 	await page.locator( '#media-attachment-filters' ).selectOption( 'windrose-anchors-network' );
@@ -558,10 +559,17 @@ test( 'deleting the French item keeps every hub file; the hub item cannot be del
 		warning = dialog.message();
 		dialog.accept();
 	} );
-	await expect( row.locator( '.row-actions .delete a' ) ).toHaveText( 'Delete from this site' );
+	await expect( row.locator( '.row-actions .delete a' ) ).toHaveText( either( 'Delete from this site', true ) );
 	await row.locator( '.row-actions .delete a' ).click();
 	await expect( page.locator( `#post-${ SITES.fr.proxy }` ) ).toHaveCount( 0 );
-	expect( warning ).toContain( 'The file stays on its media hub' );
+	// The whole warning, in English or in French (this page is on the French site).
+	expect( warning ).toMatch(
+		new RegExp(
+			forms(
+				"You are about to delete this media item from this site.\nThe file stays on its media hub, and other sites are not affected. You can add it again from Media, Network media.\n'Cancel' to stop, 'OK' to delete."
+			)
+		)
+	);
 	for ( const file of state.files ) {
 		expect( existsSync( file ), file ).toBe( true );
 	}
@@ -577,7 +585,7 @@ test( 'deleting the French item keeps every hub file; the hub item cannot be del
 	await page.goto( '/wp-admin/upload.php?mode=grid' );
 	await page.locator( `li.attachment[data-id="${ state.hub }"]` ).click();
 	const details = page.locator( '.media-modal:visible' );
-	await expect( details.getByRole( 'checkbox', { name: 'Share with the network' } ) ).toBeDisabled();
+	await expect( details.getByRole( 'checkbox', { name: either( 'Share with the network' ) } ) ).toBeDisabled();
 	await expect( details ).toContainText( 'العربية' );
 	await expect( details.locator( '.delete-attachment' ) ).toHaveCount( 0 );
 	await expect( details.locator( '.edit-attachment' ) ).toHaveCount( 0 );
@@ -595,8 +603,8 @@ test( 'Arabic: Reset to network values', async ( { page } ) => {
 	await page.locator( `li.attachment[data-id="${ SITES.ar.proxy }"]` ).click();
 	const details = page.locator( '.media-modal:visible' );
 	await expect( details.locator( '#attachment-details-two-column-alt-text' ) ).toHaveValue( SITES.ar.alt );
-	await expect( details.locator( '.compat-field-windrose_anchors_network' ) ).toContainText( 'Changed on this site' );
-	await expect( details.locator( '.delete-attachment' ) ).toHaveText( 'Delete from this site' );
+	await expect( details.locator( '.compat-field-windrose_anchors_network' ) ).toContainText( eitherStart( 'Changed on this site: %s.', false ) );
+	await expect( details.locator( '.delete-attachment' ) ).toHaveText( either( 'Delete from this site', true ) );
 	await details.locator( '.windrose-anchors-reset' ).click();
 	await expect( details.locator( '#attachment-details-two-column-alt-text' ) ).toHaveValue( 'Canola on the hub' );
 	expect( wpAt( '/ar/', 'post', 'meta', 'get', String( SITES.ar.proxy ), '_wp_attachment_image_alt' ) ).toBe( 'Canola on the hub' );
@@ -604,7 +612,7 @@ test( 'Arabic: Reset to network values', async ( { page } ) => {
 	// The edit screen says the same, and cancelling keeps the item.
 	await page.goto( `/ar/wp-admin/post.php?post=${ SITES.ar.proxy }&action=edit` );
 	const link = page.locator( '#delete-action .submitdelete' );
-	await expect( link ).toHaveText( 'Delete from this site' );
+	await expect( link ).toHaveText( either( 'Delete from this site', true ) );
 	let warning = '';
 	page.once( 'dialog', ( dialog ) => {
 		warning = dialog.message();
@@ -636,7 +644,7 @@ test( 'main site: a file uploaded from the Network tab is shared at once', async
 	await page.evaluate( () => window.wp.data.dispatch( 'core/block-editor' ).insertBlocks( window.wp.blocks.createBlock( 'core/image' ) ) );
 	await page.frameLocator( 'iframe[name="editor-canvas"]' ).getByRole( 'button', { name: LIBRARY } ).click();
 	const modal = page.locator( '.media-modal:visible' );
-	await modal.getByRole( 'tab', { name: 'Network' } ).click();
+	await modal.getByRole( 'tab', { name: either( 'Network' ) } ).click();
 	await expect( modal.locator( `li.attachment[data-id="${ state.hub }"]` ) ).toBeVisible();
 
 	const id = await nextUpload( page, IMAGE );
@@ -645,7 +653,7 @@ test( 'main site: a file uploaded from the Network tab is shared at once', async
 	await expect( modal.locator( `li.attachment[data-id="${ id }"]` ) ).toBeVisible();
 
 	// From "This site", uploads are not shared.
-	await modal.getByRole( 'tab', { name: 'This site' } ).click();
+	await modal.getByRole( 'tab', { name: either( 'This site' ) } ).click();
 	const local = await nextUpload( page, IMAGE );
 	state.uploads.push( local );
 	await expect( page.locator( `.media-modal li.attachment[data-id="${ local }"]` ) ).toBeVisible();

@@ -186,7 +186,7 @@ function toMediaItem( item ) {
 		caption: item.caption || '',
 		title: note
 			? sprintf(
-					/* translators: 1: media title, 2: why only some people see the item. */
+					/* translators: 1: media title, 2: "From the network", "Shared", or why only some people see the item. */
 					__( '%1$s, %2$s', 'windrose-anchors' ),
 					title,
 					note
