@@ -4,7 +4,7 @@ Tags: multisite, media library, network media, shared media
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.6.7
+Stable tag: 0.6.8
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Network media for multisite: share a media hub's library with every allowed site
 
 The main site, and any other site made a media hub, shares media items with the network ("Share with the network" in the attachment details, or one by one and in bulk in the media list, which also says which sites use each item). On every site a network administrator allows, the media dialog gets a **Network** tab next to "Upload files" and "This site", and Media gets a **Network media** page listing every shared item with "Add to this site". In the Media Library, network items are marked "From the network" and can be filtered.
 
-Picking a network item adds it to that site as a normal media item with its own title, alternative text, caption and description, so each language site can describe the same image in its own language. The file stays on the main site and is never copied; sizes and dimensions always come from the main site.
+Picking a network item adds it to that site as a normal media item with its own title, alternative text, caption and description, so each language site can describe the same image in its own language. The file stays on the media hub and is never copied; sizes and dimensions always come from the media hub.
 
 Safety:
 
@@ -25,12 +25,12 @@ Safety:
 
 Works on any multisite network, with or without Multisite Language Switcher, and on mapped domains (the media dialog only talks to its own site).
 
-Every media type is treated the same. In the block editor, the inserter's Media tab gets **Network images**, **Network videos** and **Network audio** sources (in the "Media source" menu, for the types the main site shares): inserting an item there, by click or drag, gives the block the site's own network item, never a copy. Documents and other files, which the inserter does not list, come from the media dialog's Network tab, in the File block for example; the Video and Audio blocks and plugins that open WordPress's media dialog get the same tab.
+Every media type is treated the same. In the block editor, the inserter's Media tab gets **Network images**, **Network videos** and **Network audio** sources (in the "Media source" menu, for the types the site's media hub shares): inserting an item there, by click or drag, gives the block the site's own network item, never a copy. Documents and other files, which the inserter does not list, come from the media dialog's Network tab, in the File block for example; the Video and Audio blocks and plugins that open WordPress's media dialog get the same tab.
 
 For network administrators:
 
-* **Usage**: every shared item, the sites that use it, and what to look at: items changed locally, network items not found in any content (found the way WordPress's coming media library finds unused media), duplicates, usage records out of date (with a repair button). Network items not found in any content can be deleted from their site there.
-* **Leave safely**: before deactivating Windrose Anchors, or exporting one site alone, it turns network items into normal media items of their site. The file and its sizes are copied into that site's uploads folder and the site's content points to the copies. A dry run comes first; it runs for one site or for every site. The main site's files are not changed.
+* **Usage**: every shared item, the sites that use it, and what to look at: items changed locally, network items not found in any content (media blocks, classic markup, gallery shortcodes, file addresses, featured images, site logo and icon are read), duplicates, usage records out of date (with a repair button). Network items not found in any content can be deleted from their site there.
+* **Leave safely**: before deactivating Windrose Anchors, or exporting one site alone, it turns network items into normal media items of their site. The file and its sizes are copied into that site's uploads folder and the site's content points to the copies. A dry run comes first; it runs for one site or for every site. The media hubs' files are not changed.
 
 Windrose Anchors is part of the Windrose Suite, a free set of plugins and themes for WordPress networks: https://www.webpresencecare.com/windrose/ . Each Windrose plugin and theme works on its own.
 
@@ -58,6 +58,13 @@ Yes. I write the Windrose plugins and themes with Claude Code, Anthropic's AI co
 
 == Changelog ==
 
+= 0.6.8 =
+* Network admin, Sites: the text about media hubs says "language group" where it said "language project".
+* The plugin's description on the Plugins screen says that any site you choose can be a media hub, and that the file stays on its hub.
+* The release zip now holds a translations template (languages/windrose-anchors.pot) and build/third-party-notices.txt: the npm packages inside the built scripts, each with its version and license.
+* Documentation and code comments say "media hub" where they said "main site" for any hub, and name the "Unused" media view of Gutenberg pull request 84300 as a proposal that is not part of WordPress 7.2.
+* Windrose Common 1.5.2 (comments only). No other change in behavior.
+
 = 0.6.7 =
 * A release that needs a newer WordPress or PHP than the site has is not installed: WordPress refuses it where it checks, and the plugin's updater refuses the download in every other case. Each release now says its minimum versions, and Windrose Common 1.5.1 passes them to WordPress with the update offer and the "View details" window. No automatic update is started for such a release.
 * Built with the newest WordPress packages.
@@ -81,12 +88,12 @@ Yes. I write the Windrose plugins and themes with Claude Code, Anthropic's AI co
 * Sharing: `Hub::can_share()` says whether the person may share a hub item (they may upload files and edit that item, on the hub). The attachment details, row actions and bulk actions use it, and the "Share with the network" box is shown only to people who may use it (before, an Author saw it on others' media, and saving it did nothing). Windrose Sabir's Copy uses the same check.
 
 = 0.6.3 =
-* Leave the hub: the addresses in the content are rewritten in one database statement per item, before the item changes; if the database refuses it, nothing changes for that item and it says so (before, the item was converted while its content still pointed to the hub). The free disk space is read only when items are ready to convert.
+* Leave safely: the addresses in the content are rewritten in one database statement per item, before the item changes; if the database refuses it, nothing changes for that item and it says so (before, the item was converted while its content still pointed to the hub). The free disk space is read only when items are ready to convert.
 * Code: redundant query arguments removed (WordPress's defaults); shorter readme description.
 
 = 0.6.2 =
 * Windrose Common 1.4.0: Files, for reading, writing and copying uploads and temporary files through WordPress's Filesystem API.
-* Leave the hub: the files are copied through WordPress's Filesystem API.
+* Leave safely: the files are copied through WordPress's Filesystem API.
 * Code: the generated script files (`*.asset.php`) stop when opened directly.
 
 = 0.6.1 =
@@ -125,9 +132,9 @@ Yes. I write the Windrose plugins and themes with Claude Code, Anthropic's AI co
 = 0.3.0 =
 * Every media type the same: Network videos and Network audio sources in the block inserter (next to Network images); the media dialog's Network tab checked in the Video, Audio and File blocks and in dialogs opened by other plugins.
 * Leave safely: clearer wording of the first option ("First remove the Network tab from...").
-* Usage: "Not found in content" finds media the way WordPress's coming media library will (all media blocks, classic markup, gallery shortcodes, addresses, featured images, logo, icon); network items not found in content can be deleted from their site.
-* WordPress's media REST route (/wp/v2/media) tells which items are shared, used or from the network, and filters on it, for core screens and the coming DataViews media library.
-* On the main site, items other sites use count as used for WordPress's coming "Unused" media filter.
+* Usage: "Not found in content" finds media the way Gutenberg pull request 84300 does (https://github.com/WordPress/gutenberg/pull/84300, a proposal that is not part of WordPress 7.2): all media blocks, classic markup, gallery shortcodes, addresses, featured images, logo, icon. Network items not found in content can be deleted from their site.
+* WordPress's media REST route (/wp/v2/media) tells which items are shared, used or from the network, and filters on it, for any screen that reads media from that route.
+* On a media hub, items other sites use are added to the answer of that pull request's filter for its "Unused" media view; nothing calls that filter in WordPress 7.2.
 
 = 0.2.0 =
 * Block inserter: a "Network" media source; inserted items become the site's own network item (also when dragged), and content saved with a placeholder left in it is fixed on save.

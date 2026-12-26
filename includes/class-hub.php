@@ -172,8 +172,8 @@ final class Hub {
 	 * The capability cannot be asked in SQL, so the posts are resolved first and the lists are then filtered by these
 	 * IDs in SQL, which keeps their totals and pages right.
 	 *
-	 * shortcut: the 200 newest such posts are looked at. A hub with more unpublished posts holding shared media than
-	 * that shows the older ones' media once they are published.
+	 * Known limit: only the 200 newest such posts are looked at. A hub with more unpublished posts holding shared media
+	 * than that lists the older ones' media to other sites once they are published.
 	 *
 	 * @param int $site Hub site ID, 0 for the hub of the current site.
 	 * @return array<int, int> Post IDs on the hub.

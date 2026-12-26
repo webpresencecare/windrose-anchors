@@ -1,5 +1,6 @@
 /**
- * Media, Network media (other sites): the main site's shared items, with "Add to this site" and "Show on this site".
+ * Media, Network media (sites that are not media hubs): the shared items of the site's media hub, with "Add to this
+ * site" and "Show on this site".
  */
 import {
 	createInterpolateElement,

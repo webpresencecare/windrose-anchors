@@ -97,12 +97,13 @@ async function openMediaTab( page, path ) {
 	const post = await page.evaluate( () => window.wp.data.select( 'core/editor' ).getCurrentPostId() );
 	state.posts.push( [ path, post ] );
 	await page.locator( '.editor-document-tools__inserter-toggle' ).click();
-	// The French admin is in French ("Médias"); "Media source" is new in 7.2 and not translated yet.
+	// The French admin is in French ("Médias"); without the French language pack the tab reads "Media".
 	await page.getByRole( 'tab', { name: /^(Media|Médias)$/ } ).click();
 	return post;
 }
 
-// French changed its wording on translate.wordpress.org on 2026-11-25; both are accepted.
+// The menu's name on the French site: English while the language pack has no translation of it, or one of the two
+// French wordings that language packs have carried. All three are accepted.
 const SOURCE_MENU = /^(Media source|Source des médias|Source du média)$/;
 
 /** Opens a new post, the inserter's Media tab, and the Media source menu. */

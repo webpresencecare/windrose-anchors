@@ -374,7 +374,8 @@ final class Guards {
 		if ( ! in_array( $cap, array( 'delete_post', 'delete_site' ), true ) || ! isset( $args[0] ) || ! is_numeric( $args[0] ) ) {
 			return $caps;
 		}
-		// A site whose items other sites use: core's Sites screen then hides Delete and says "not deleted".
+		// A site whose items other sites use: core's Sites screen (WordPress 7.2) then shows no "Delete Permanently" link
+		// for it, and answers a delete request made anyway with its "not allowed to delete that site" message.
 		if ( 'delete_site' === $cap ? Hub::in_use( (int) $args[0] ) : self::used_hub_item( (int) $args[0] ) ) {
 			$caps[] = 'do_not_allow';
 		}
@@ -437,8 +438,10 @@ final class Guards {
 
 	/**
 	 * Refuses to delete a site whose media items other sites use (`wp_validate_site_deletion`): WordPress would
-	 * delete its uploads folder, and with it the files those sites show. Core's Sites screen still says "deleted"
-	 * (it ignores the error), but the site and its files stay; WP-CLI and the REST API show the message.
+	 * delete its uploads folder, and with it the files those sites show. This is for code that deletes a site without
+	 * asking for the `delete_site` capability first (core's Sites screen asks: see map_meta_cap()). `wp_delete_site()`
+	 * returns the message; `wpmu_delete_blog()` (WordPress 7.2) does not pass it on, so code that calls that function
+	 * can report a deletion while the site and its files stay.
 	 *
 	 * @param mixed $errors   Errors so far.
 	 * @param mixed $old_site Site to delete.

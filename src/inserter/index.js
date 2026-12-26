@@ -1,6 +1,6 @@
 /**
  * Windrose Anchors in the block inserter: "Network images", "Network videos" and "Network audio" media sources (the
- * main site's shared items of each type, only for types it shares) in the Media tab.
+ * shared items of the site's media hub, one source per type, only for types the hub shares) in the Media tab.
  *
  * On other sites, items carry a placeholder ID (minus the hub ID): the editor inserts an item with an ID as it is,
  * while one without an ID would be downloaded and uploaded as a copy. Right after insertion (click or drag), the

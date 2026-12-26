@@ -296,7 +296,7 @@ class HubsTest extends Anchors_TestCase {
 		$this->proxy_on( self::$fr, $hub_id );
 
 		$this->as_super_admin();
-		$this->assertFalse( current_user_can( 'delete_site', self::$ar ), 'Core\'s Sites screen hides Delete and says "not deleted".' );
+		$this->assertFalse( current_user_can( 'delete_site', self::$ar ), 'Core\'s Sites screen then shows no "Delete Permanently" link and refuses a delete request.' );
 		$this->assertTrue( current_user_can( 'delete_site', self::$social ) );
 		$result = wp_delete_site( self::$ar );
 		$this->assertWPError( $result );

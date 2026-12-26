@@ -1,8 +1,8 @@
 <?php
 /**
  * The block inserter's network media sources (build/inserter.js): "Network images", "Network videos" and "Network
- * audio" in the Media tab of the inserter, on every site allowed to use network media, for each type the main site
- * shares (every media type the same; WordPress's inserter takes images, videos and audio only, so documents and
+ * audio" in the Media tab of the inserter, on every site allowed to use network media, for each type the site's media
+ * hub shares (every media type the same; WordPress's inserter takes images, videos and audio only, so documents and
  * other files come from the media dialog's Network tab, in the File block for example).
  *
  * On other sites, items carry a placeholder ID (minus the hub ID): an item with an ID is inserted as is, one without
@@ -71,7 +71,7 @@ final class Inserter {
 	}
 
 	/**
-	 * Media types the main site shares, among those the inserter takes (image, video, audio).
+	 * Media types the current site's media hub shares, among those the inserter takes (image, video, audio).
 	 *
 	 * @return list<string>
 	 */

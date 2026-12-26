@@ -1,7 +1,8 @@
 <?php
 /**
- * "Not found in content", aligned with WordPress's coming media usage detection (Gutenberg PR 84300); the main site's
- * items that other sites use count as used there; deleting unused network items from the Usage screen.
+ * "Not found in content", which looks for media the way Gutenberg pull request 84300 does
+ * (https://github.com/WordPress/gutenberg/pull/84300, open, not part of WordPress 7.2); a media hub's items that other
+ * sites use are added to the answer of that pull request's filter; deleting unused network items from the Usage screen.
  *
  * @package Windrose\Anchors
  */

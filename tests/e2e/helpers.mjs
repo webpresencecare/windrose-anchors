@@ -1,8 +1,9 @@
 /**
  * Shared helpers for Windrose Anchors' Playwright tests, run on a WordPress multisite test network with WP-CLI.
- * Environment: WINDROSE_E2E_HOST (the network's host), WINDROSE_E2E_USER and WINDROSE_PASS (a super admin),
- * WINDROSE_E2E_WP_PATH (WordPress's folder, for WP-CLI; without it WP-CLI looks from the current folder) and
- * WINDROSE_E2E_DATA (the data folder of the WordPress test library, for the test media files).
+ * Environment: WINDROSE_E2E_HOST (the network's host), WINDROSE_E2E_USER (the login name of the network
+ * administrator whose stored login the Playwright configuration uses), WINDROSE_E2E_WP_PATH (WordPress's folder, for
+ * WP-CLI; without it WP-CLI looks from the current folder) and WINDROSE_E2E_DATA (the data folder of the WordPress
+ * test library, for the test media files).
  */
 import { execFileSync } from 'node:child_process';
 import AxeBuilder from '@axe-core/playwright';

@@ -4,11 +4,11 @@
  *
  * | Site      | Network column                                    | Filter                                       | Bulk actions                         |
  * |-----------|---------------------------------------------------|----------------------------------------------|--------------------------------------|
- * | Main site | Shared, and the sites that use it (linked)        | Shared with the network, Used by other sites, Not shared | Share with the network, Stop sharing |
+ * | Media hub | Shared, and the sites that use it (linked)        | Shared with the network, Used by other sites, Not shared | Share with the network, Stop sharing |
  * | Others    | From the network, and the fields changed locally  | From the network, Not from the network       |                                      |
  *
  * On other sites, "Delete permanently" on a network item reads "Delete from this site" (list view here; the dialog,
- * grid view and edit screen in build/media.js), with a confirmation that says the file stays on the main site.
+ * grid view and edit screen in build/media.js), with a confirmation that says the file stays on its media hub.
  *
  * The list view gets its filter as a menu next to the dates (`restrict_manage_posts`), the grid view as entries of
  * the type menu (build/media.js, query variable `windroseAnchors` read in `ajax_query_attachments_args`).
@@ -232,7 +232,7 @@ final class Library {
 	}
 
 	/**
-	 * "Share with the network" and "Stop sharing" in the main site's bulk actions.
+	 * "Share with the network" and "Stop sharing" in a media hub's bulk actions.
 	 *
 	 * @param array<string, string> $actions Bulk actions.
 	 * @return array<string, string>

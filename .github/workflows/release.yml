@@ -1,8 +1,7 @@
-# Publishes a GitHub release when a version tag is pushed (git tag v0.2.0, then push the tag; GitHub Desktop: History,
-# right-click the commit, Create Tag, then Push). The release carries <slug>.zip with a <slug>/ root folder; GitHub
-# publishes its sha256 digest, which Windrose Common's updater checks before installing. The release notes start with
-# the plugin's "Requires at least" and "Requires PHP" headers: the updater puts them in the update offer, and WordPress
-# then refuses the update on a site that is too old for it.
+# Publishes a GitHub release when a version tag (vX.Y.Z, the plugin's Version header) is pushed. The release carries
+# <slug>.zip with a <slug>/ root folder; GitHub publishes its sha256 digest, which Windrose Common's updater checks
+# before installing. The release notes start with the plugin's "Requires at least" and "Requires PHP" headers: the
+# updater puts them in the update offer, and WordPress then refuses the update on a site that is too old for it.
 name: Release
 
 on:

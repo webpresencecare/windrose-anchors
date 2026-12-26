@@ -1,0 +1,1265 @@
+# Copyright (C) 2026 Patricia BT
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-26T06:08:46+01:00\n"
+"Project-Id-Version: Windrose Anchors - Network Media 0.6.8\n"
+"Report-Msgid-Bugs-To: https://github.com/webpresencecare/windrose-anchors/issues\n"
+"X-Domain: windrose-anchors\n"
+"X-Generator: WP-CLI 3.1.0-alpha-909b036\n"
+
+#. Plugin Name of the plugin
+#: windrose-anchors.php:3
+msgid "Windrose Anchors - Network Media"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: windrose-anchors.php:4
+msgid "https://www.webpresencecare.com/plugins"
+msgstr ""
+
+#. Description of the plugin
+#: windrose-anchors.php:5
+msgid "Network media: media hubs (the main site, and any other site you choose) share items of their media library. Shared items appear in a Network tab and Network inserter sources on every allowed site, as local items with their own title, alt text, caption and description, while the file stays on its hub. Leave safely turns them into normal media items before deactivation."
+msgstr ""
+
+#. Author of the plugin
+#: windrose-anchors.php:9
+msgid "Patricia BT"
+msgstr ""
+
+#. Author URI of the plugin
+#: windrose-anchors.php:10
+msgid "https://patriciabt.com"
+msgstr ""
+
+#: common/includes/class-updater.php:330
+msgid "This update package belongs to another plugin. Update stopped."
+msgstr ""
+
+#: common/includes/class-updater.php:338
+msgid "This update package is not the latest release of the plugin. Check for updates again."
+msgstr ""
+
+#. translators: 1: Plugin name, 2: WordPress version the new plugin version needs, 3: WordPress version of this site.
+#: common/includes/class-updater.php:368
+#, php-format
+msgid "%1$s was not updated: the new version needs WordPress %2$s or newer, and this site runs WordPress %3$s."
+msgstr ""
+
+#. translators: 1: Plugin name, 2: PHP version the new plugin version needs, 3: PHP version of this server.
+#: common/includes/class-updater.php:380
+#, php-format
+msgid "%1$s was not updated: the new version needs PHP %2$s or newer, and this server runs PHP %3$s."
+msgstr ""
+
+#: common/includes/class-updater.php:423
+msgid "The update package could not be downloaded from GitHub."
+msgstr ""
+
+#: common/includes/class-updater.php:505
+msgid "This file name or release is not valid."
+msgstr ""
+
+#: common/includes/class-updater.php:507
+msgid "The file could not be downloaded from GitHub."
+msgstr ""
+
+#: common/includes/class-updater.php:528
+msgid "GitHub has no release with this file."
+msgstr ""
+
+#: common/includes/class-updater.php:531
+msgid "The file on GitHub is larger than expected. Download stopped."
+msgstr ""
+
+#: common/includes/class-updater.php:539
+msgid "The downloaded file does not match its published checksum. Download stopped."
+msgstr ""
+
+#: common/includes/class-updater.php:594
+msgid "The update package does not match its published checksum. Update stopped."
+msgstr ""
+
+#: common/includes/class-updater.php:597
+msgid "The update package does not have the expected folder. Update stopped."
+msgstr ""
+
+#: common/includes/class-updater.php:726
+msgid "Windrose no longer uses a GitHub token: update Windrose Helm."
+msgstr ""
+
+#: includes/class-admin.php:66
+#: includes/class-admin.php:67
+#: includes/class-admin.php:107
+#: includes/class-plugin.php:73
+msgid "Windrose Anchors"
+msgstr ""
+
+#: includes/class-admin.php:67
+msgid "Sites"
+msgstr ""
+
+#: includes/class-admin.php:68
+#: includes/class-admin.php:105
+msgid "Network media usage"
+msgstr ""
+
+#: includes/class-admin.php:68
+#: includes/class-admin.php:171
+msgid "Usage"
+msgstr ""
+
+#: includes/class-admin.php:69
+#: includes/class-admin.php:106
+#: includes/class-admin.php:172
+#: includes/class-admin.php:200
+#: build/network.js:240
+msgid "Leave safely"
+msgstr ""
+
+#: includes/class-admin.php:112
+#: includes/class-network-page.php:78
+msgid "Loading…"
+msgstr ""
+
+#: includes/class-admin.php:113
+#: includes/class-network-page.php:79
+msgid "This screen needs JavaScript."
+msgstr ""
+
+#. translators: 1: number of media items, 2: link to Leave safely.
+#: includes/class-admin.php:193
+#, php-format
+msgid "Other sites use %1$s media item of a media hub. Before deactivating Windrose Anchors, run %2$s: otherwise those sites lose it."
+msgid_plural "Other sites use %1$s media items of media hubs. Before deactivating Windrose Anchors, run %2$s: otherwise those sites lose them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-guards.php:417
+msgid "This image comes from the network: it cannot be edited here. Cropping it in the block editor creates a copy on this site."
+msgstr ""
+
+#: includes/class-guards.php:419
+msgid "Other sites use this image: editing it would change it there too."
+msgstr ""
+
+#. translators: %s: name and address of the media hub.
+#: includes/class-hub.php:216
+#, php-format
+msgid "Attached to a draft on %s: only people who can read that draft see this item."
+msgstr ""
+
+#: includes/class-hub.php:334
+msgid "This media item does not exist on the media hub."
+msgstr ""
+
+#. translators: 1: site name and address, 2: list of sites, separated by commas.
+#: includes/class-hub.php:436
+#, php-format
+msgid "Other sites use media items of %1$s: %2$s. Run Leave safely for those sites first."
+msgstr ""
+
+#. translators: %d: site ID.
+#: includes/class-hub.php:566
+#, php-format
+msgid "Site %d"
+msgstr ""
+
+#. translators: 1: site name, 2: site address without https:
+#: includes/class-hub.php:571
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#. translators: %s: list of sites, separated by commas.
+#: includes/class-hub.php:584
+#, php-format
+msgid "These sites use this media item: %s. Remove it from those sites first."
+msgstr ""
+
+#: includes/class-leave.php:210
+#: includes/class-usage.php:209
+msgid "This media item is not a network item (any more)."
+msgstr ""
+
+#: includes/class-leave.php:214
+msgid "You are not allowed to edit this media item on its site."
+msgstr ""
+
+#: includes/class-leave.php:221
+msgid "The media hub’s item cannot be read, so there is no file to copy: it no longer exists, is no longer shared, or its usage record is out of date. Try Usage, Repair usage records first; if the item is gone, delete this network item on its site, or replace it."
+msgstr ""
+
+#: includes/class-leave.php:226
+msgid "The media hub’s item has no valid file."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/class-leave.php:233
+#, php-format
+msgid "The file %s is missing on the media hub."
+msgstr ""
+
+#. translators: %s: list of file names.
+#: includes/class-leave.php:242
+#, php-format
+msgid "Sizes missing on the media hub, left out: %s."
+msgstr ""
+
+#: includes/class-leave.php:248
+#: includes/class-leave.php:291
+msgid "The uploads folder of this site cannot be written to."
+msgstr ""
+
+#: includes/class-leave.php:253
+#: includes/class-leave.php:297
+msgid "No free file name was found in this site’s uploads folder."
+msgstr ""
+
+#: includes/class-leave.php:285
+msgid "The media hub’s item cannot be read: it no longer exists, is no longer shared, or its usage record is out of date (Usage, Repair usage records)."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/class-leave.php:321
+#, php-format
+msgid "The file %s could not be copied. Nothing was changed for this item."
+msgstr ""
+
+#: includes/class-leave.php:336
+msgid "The content could not be updated. Nothing was changed for this item."
+msgstr ""
+
+#: includes/class-library.php:69
+msgid "Shared with the network"
+msgstr ""
+
+#: includes/class-library.php:70
+#: build/network.js:240
+msgid "Used by other sites"
+msgstr ""
+
+#: includes/class-library.php:71
+#: includes/class-library.php:142
+msgid "Not shared"
+msgstr ""
+
+#: includes/class-library.php:75
+#: includes/class-library.php:157
+#: build/media.js:1
+msgid "From the network"
+msgstr ""
+
+#: includes/class-library.php:76
+#: includes/class-library.php:155
+msgid "Not from the network"
+msgstr ""
+
+#: includes/class-library.php:114
+#: includes/class-media.php:155
+#: includes/class-share.php:83
+#: build/media.js:1
+msgid "Network"
+msgstr ""
+
+#: includes/class-library.php:146
+#: build/media.js:1
+msgid "Shared"
+msgstr ""
+
+#. translators: %s: list of site names, linked to their Media Library.
+#: includes/class-library.php:150
+#, php-format
+msgid "Shared, used on %s"
+msgstr ""
+
+#. translators: %s: list of field names, separated by commas.
+#: includes/class-library.php:163
+#, php-format
+msgid "Changed here: %s"
+msgstr ""
+
+#: includes/class-library.php:183
+msgid "Filter by network media"
+msgstr ""
+
+#: includes/class-library.php:185
+msgid "All, network or not"
+msgstr ""
+
+#: includes/class-library.php:244
+#: includes/class-share.php:69
+#: includes/class-share.php:141
+msgid "Share with the network"
+msgstr ""
+
+#: includes/class-library.php:245
+#: includes/class-share.php:141
+msgid "Stop sharing"
+msgstr ""
+
+#. translators: %s: number of media items.
+#: includes/class-library.php:305
+#, php-format
+msgid "%s media item is shared with the network."
+msgid_plural "%s media items are shared with the network."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of media items.
+#: includes/class-library.php:315
+#, php-format
+msgid "%s media item is no longer shared with the network."
+msgid_plural "%s media items are no longer shared with the network."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of media items.
+#: includes/class-library.php:325
+#, php-format
+msgid "%s media item is still shared: sites use it (see the Network column)."
+msgid_plural "%s media items are still shared: sites use them (see the Network column)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-library.php:340
+msgid ""
+"You are about to delete this media item from this site.\n"
+"The file stays on its media hub, and other sites are not affected. You can add it again from Media, Network media.\n"
+"'Cancel' to stop, 'OK' to delete."
+msgstr ""
+
+#. translators: %s: media item title.
+#: includes/class-library.php:364
+#, php-format
+msgid "Delete “%s” from this site"
+msgstr ""
+
+#: includes/class-library.php:365
+#: includes/class-media.php:87
+msgid "Delete from this site"
+msgstr ""
+
+#. translators: %s: number of other sites.
+#: includes/class-library.php:397
+#, php-format
+msgid "%s other site"
+msgid_plural "%s other sites"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-media.php:101
+#: build/library.js:226
+#: build/network.js:240
+msgid "Title"
+msgstr ""
+
+#: includes/class-media.php:102
+#: build/network.js:240
+msgid "Alternative Text"
+msgstr ""
+
+#: includes/class-media.php:103
+#: build/network.js:240
+msgid "Caption"
+msgstr ""
+
+#: includes/class-media.php:104
+#: build/network.js:240
+msgid "Description"
+msgstr ""
+
+#: includes/class-media.php:126
+msgid "From the network. The item cannot be shown: it no longer exists on its media hub, is no longer shared there, or its usage record is out of date (Network admin, Windrose Anchors, Usage, Repair usage records)."
+msgstr ""
+
+#. translators: 1: media title on the media hub, 2: media hub name and address.
+#: includes/class-media.php:131
+#, php-format
+msgid "From the network: “%1$s” on %2$s. The file stays there."
+msgstr ""
+
+#: includes/class-media.php:132
+#: build/network.js:240
+#: build/network.js:245
+#: build/network.js:247
+msgid "(no title)"
+msgstr ""
+
+#: includes/class-media.php:140
+msgid "Title, alternative text, caption and description: as on the network when added or reset."
+msgstr ""
+
+#. translators: %s: list of field names, separated by commas.
+#: includes/class-media.php:143
+#, php-format
+msgid "Changed on this site: %s."
+msgstr ""
+
+#: includes/class-media.php:151
+msgid "Reset to network values"
+msgstr ""
+
+#: includes/class-network-page.php:53
+#: includes/class-network-page.php:54
+#: includes/class-network-page.php:70
+#: build/network.js:239
+msgid "Network media"
+msgstr ""
+
+#. translators: %s: name and address of the site's media hub (by default the main site).
+#: includes/class-network-page.php:74
+#, php-format
+msgid "Media items that this site’s media hub, %s, shares with the network. Adding one to this site gives it its own title, alternative text, caption and description here; the file stays on the media hub."
+msgstr ""
+
+#: includes/class-plugin.php:60
+msgid "Windrose Anchors works on a multisite network only. It does nothing on this single site."
+msgstr ""
+
+#: includes/class-plugin.php:72
+msgid "Windrose Anchors collects nothing about visitors, sets no cookies and contacts no other service. Images and files shared across this network are stored once, on the site that shares them (its media hub), and served from its address."
+msgstr ""
+
+#: includes/class-proxy.php:255
+msgid "A media hub uses its own media items directly."
+msgstr ""
+
+#: includes/class-proxy.php:268
+msgid "This media item is not shared with the network."
+msgstr ""
+
+#: includes/class-proxy.php:339
+msgid "This media item does not come from the network."
+msgstr ""
+
+#: includes/class-rest.php:85
+msgid "Network media: on a media hub whether the item is shared and which sites use it; on other sites whether it comes from the network. Null for people who may not upload files."
+msgstr ""
+
+#: includes/class-rest.php:144
+msgid "Network media: shared, used or not-shared on a media hub; network or local on other sites."
+msgstr ""
+
+#: includes/class-rest.php:472
+#: includes/class-rest.php:486
+#: includes/class-usage.php:202
+msgid "This site is not a site of this network, or it is the main site."
+msgstr ""
+
+#: includes/class-rest.php:499
+msgid "Sorry, you are not allowed to add media on this site."
+msgstr ""
+
+#: includes/class-rest.php:502
+msgid "This site is not allowed to use network media."
+msgstr ""
+
+#: includes/class-rest.php:520
+msgid "Sorry, you are not allowed to edit this post."
+msgstr ""
+
+#: includes/class-settings.php:253
+msgid "This site does not exist on this network."
+msgstr ""
+
+#: includes/class-settings.php:263
+msgid "The main site is always a media hub."
+msgstr ""
+
+#. translators: %s: site name and address.
+#: includes/class-settings.php:270
+#, php-format
+msgid "%s is a media hub because it is the main site of a language group. Stop following language groups first."
+msgstr ""
+
+#: includes/class-settings.php:294
+msgid "This site is not a media hub."
+msgstr ""
+
+#. translators: %s: site name and address.
+#: includes/class-settings.php:331
+#, php-format
+msgid "Other sites use media items of %s, the main site of a language group. Mark it as a media hub first, or run Leave safely for those sites."
+msgstr ""
+
+#. translators: %s: list of sites, separated by commas.
+#: includes/class-share.php:74
+#, php-format
+msgid "Used on: %s. It can stop being shared, or be deleted, once no site uses it."
+msgstr ""
+
+#: includes/class-share.php:78
+msgid "While it is private, other sites do not see it. While it is attached to a post that is not published, only people who can read that post see it on other sites."
+msgstr ""
+
+#: includes/class-share.php:80
+msgid "Sites allowed to use network media can then pick it from their Network tab. The file stays on this site."
+msgstr ""
+
+#. translators: %s: media item title.
+#: includes/class-share.php:144
+#, php-format
+msgid "Stop sharing “%s” with the network"
+msgstr ""
+
+#. translators: %s: media item title.
+#: includes/class-share.php:147
+#, php-format
+msgid "Share “%s” with the network"
+msgstr ""
+
+#: includes/class-share.php:168
+msgid "Sorry, you are not allowed to change the sharing of this media item."
+msgstr ""
+
+#: includes/class-share.php:189
+msgid "The media item is shared with the network."
+msgstr ""
+
+#: includes/class-share.php:190
+msgid "The media item is no longer shared with the network."
+msgstr ""
+
+#: includes/class-share.php:191
+msgid "Sites use this media item, so it is still shared."
+msgstr ""
+
+#: includes/class-usage.php:211
+msgid "You are not allowed to delete this media item on its site."
+msgstr ""
+
+#: includes/class-usage.php:213
+msgid "Its site uses it now: it was not deleted."
+msgstr ""
+
+#: includes/class-usage.php:215
+msgid "It could not be deleted."
+msgstr ""
+
+#. translators: %d: media item ID on the media hub.
+#: includes/class-usage.php:630
+#, php-format
+msgid "Item %d (deleted)"
+msgstr ""
+
+#: build/inserter.js:1
+msgid "Network images"
+msgstr ""
+
+#: build/inserter.js:1
+msgid "Search network images"
+msgstr ""
+
+#: build/inserter.js:1
+msgid "No shared images yet. This site’s media hub chooses which media items it shares with the network."
+msgstr ""
+
+#: build/inserter.js:1
+msgid "Network videos"
+msgstr ""
+
+#: build/inserter.js:1
+msgid "Search network videos"
+msgstr ""
+
+#: build/inserter.js:1
+msgid "No shared videos yet. This site’s media hub chooses which media items it shares with the network."
+msgstr ""
+
+#: build/inserter.js:1
+msgid "Network audio"
+msgstr ""
+
+#: build/inserter.js:1
+msgid "Search network audio"
+msgstr ""
+
+#: build/inserter.js:1
+msgid "No shared audio yet. This site’s media hub chooses which media items it shares with the network."
+msgstr ""
+
+#. translators: 1: media title, 2: why only some people see the item.
+#. translators: 1: media title, 2: "From the network", "Shared", or why only some people see the item.
+#: build/inserter.js:2
+#: build/media.js:2
+#, js-format
+msgid "%1$s, %2$s"
+msgstr ""
+
+#. translators: %s: error message.
+#: build/inserter.js:3
+#, js-format
+msgid "The network media item could not be added to this site, so it was removed: %s"
+msgstr ""
+
+#. translators: %s: Field label.
+#: build/library.js:226
+msgid "On this site"
+msgstr ""
+
+#: build/library.js:226
+msgid "Not on this site yet"
+msgstr ""
+
+#: build/library.js:226
+#: build/network.js:240
+msgid "Preview"
+msgstr ""
+
+#: build/library.js:226
+#: build/network.js:240
+#: build/network.js:249
+msgid "Status"
+msgstr ""
+
+#. translators: <a>: link to the item in this site's media library. <title />: the item's title, for screen readers only.
+#: build/library.js:227
+msgid "On this site <a>Show<title /></a>"
+msgstr ""
+
+#: build/library.js:227
+#: build/library.js:228
+msgid "Add to this site"
+msgstr ""
+
+#. translators: %d: number of media items.
+#: build/library.js:228
+#, js-format
+msgid "%d media item added to this site."
+msgid_plural "%d media items added to this site."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/library.js:228
+msgid "Show on this site"
+msgstr ""
+
+#: build/library.js:228
+msgid "Search network media"
+msgstr ""
+
+#: build/library.js:228
+msgid "No shared media found. This site’s media hub chooses which media items it shares with the network."
+msgstr ""
+
+#: build/media.js:1
+msgid "No shared media yet. This site’s media hub chooses which media items it shares with the network."
+msgstr ""
+
+#: build/media.js:1
+msgid "The network media could not be loaded."
+msgstr ""
+
+#: build/media.js:1
+msgid "Adding the network item to this site…"
+msgstr ""
+
+#: build/media.js:1
+msgid "Added to this site."
+msgstr ""
+
+#: build/media.js:1
+msgid "This site"
+msgstr ""
+
+#: build/media.js:1
+msgid "Not published yet"
+msgstr ""
+
+#: build/media.js:2
+msgid "The network values are back on this site."
+msgstr ""
+
+#. translators: %s: file size in bytes.
+#: build/network.js:3
+#, js-format
+msgid "%s B"
+msgstr ""
+
+#. translators: %s: file size in kilobytes.
+#: build/network.js:5
+#, js-format
+msgid "%s KB"
+msgstr ""
+
+#. translators: %s: file size in megabytes.
+#: build/network.js:7
+#, js-format
+msgid "%s MB"
+msgstr ""
+
+#. translators: %s: file size in gigabytes.
+#: build/network.js:9
+#, js-format
+msgid "%s GB"
+msgstr ""
+
+#. translators: %s: Field label.
+#: build/network.js:234
+#: build/network.js:239
+#: build/network.js:240
+msgid "Media hub"
+msgstr ""
+
+#: build/network.js:234
+msgid "Allowed"
+msgstr ""
+
+#: build/network.js:234
+msgid "Not allowed"
+msgstr ""
+
+#: build/network.js:234
+msgid "Main site, always a media hub"
+msgstr ""
+
+#: build/network.js:234
+msgid "Main site of a language group"
+msgstr ""
+
+#: build/network.js:234
+msgid "New network items of these sites will come from this hub. Network items they already hold keep their own hub."
+msgstr ""
+
+#: build/network.js:234
+#: build/network.js:245
+msgid "Cancel"
+msgstr ""
+
+#: build/network.js:234
+msgid "Save"
+msgstr ""
+
+#. translators: %d: number of sites.
+#: build/network.js:235
+#, js-format
+msgid "%d site can now use network media."
+msgid_plural "%d sites can now use network media."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of sites.
+#: build/network.js:236
+#, js-format
+msgid "%d site can no longer add network media. Network media already in use there keeps working."
+msgid_plural "%d sites can no longer add network media. Network media already in use there keeps working."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: site name.
+#: build/network.js:237
+#, js-format
+msgid "%s is now a media hub: it can share items of its media library with the sites that use it."
+msgstr ""
+
+#. translators: %s: site name.
+#: build/network.js:238
+#, js-format
+msgid "%s is no longer a media hub. Its sites now use the main site."
+msgstr ""
+
+#. translators: 1: number of sites, 2: media hub name.
+#: build/network.js:239
+#, js-format
+msgid "%1$d site now uses %2$s as media hub."
+msgid_plural "%1$d sites now use %2$s as media hub."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/network.js:239
+#: build/network.js:245
+#: build/network.js:247
+msgid "Site"
+msgstr ""
+
+#: build/network.js:239
+msgid "Address"
+msgstr ""
+
+#: build/network.js:239
+msgid "Allow"
+msgstr ""
+
+#: build/network.js:239
+msgid "Stop allowing"
+msgstr ""
+
+#: build/network.js:239
+msgid "Choose media hub"
+msgstr ""
+
+#: build/network.js:239
+msgid "Make media hub"
+msgstr ""
+
+#: build/network.js:239
+msgid "Stop being a media hub"
+msgstr ""
+
+#: build/network.js:239
+msgid "Media hubs"
+msgstr ""
+
+#: build/network.js:239
+msgid "A media hub shares items of its own media library with the sites that use it: they appear in a Network tab of the media dialog. Each site keeps its own title, alternative text, caption and description; the file stays on the hub."
+msgstr ""
+
+#: build/network.js:239
+msgid "The main site is always a media hub, and the hub of every site by default. Other sites can be hubs too, for example the main site of each language group, so each group has its own shared media."
+msgstr ""
+
+#. translators: %s: list of sites (name and address), separated by commas.
+#: build/network.js:240
+#, js-format
+msgid "A language group names %s as its main site. Turn on “Follow language groups” below so the sites of that group use it as their media hub."
+msgid_plural "Language groups name these main sites: %s. Turn on “Follow language groups” below so the sites of each group use their group’s main site as media hub."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/network.js:240
+msgid "Follow language groups"
+msgstr ""
+
+#: build/network.js:240
+msgid "Each site of a language group (Windrose Sabir) uses its group’s main site as media hub, and that main site becomes a hub. Groups without a main site, and sites in no group, keep the hub chosen below."
+msgstr ""
+
+#: build/network.js:240
+msgid "Each site of a language group now uses its group’s main site as media hub."
+msgstr ""
+
+#: build/network.js:240
+msgid "Language groups are no longer followed for media hubs."
+msgstr ""
+
+#: build/network.js:240
+msgid "Sites using network media"
+msgstr ""
+
+#: build/network.js:240
+msgid "A site that is no longer allowed loses the Network tab, but the network media it already uses keeps working. A site whose hub changes keeps the network items it holds; new ones come from its new hub."
+msgstr ""
+
+#: build/network.js:240
+msgid "Before deactivating Windrose Anchors, or exporting one site alone, run Leave safely: it gives each network item a file of its own on its site."
+msgstr ""
+
+#: build/network.js:240
+msgid "Search sites"
+msgstr ""
+
+#: build/network.js:240
+msgid "No site found."
+msgstr ""
+
+#: build/network.js:240
+msgid "Changed on sites"
+msgstr ""
+
+#: build/network.js:240
+#: build/network.js:247
+msgid "Not found in content"
+msgstr ""
+
+#: build/network.js:240
+msgid "Duplicates"
+msgstr ""
+
+#: build/network.js:240
+msgid "Usage record out of date"
+msgstr ""
+
+#: build/network.js:240
+msgid "Deleted on its media hub"
+msgstr ""
+
+#: build/network.js:240
+msgid "No longer shared"
+msgstr ""
+
+#: build/network.js:240
+msgid "Hidden from other sites (private, or shown only to readers of its draft)"
+msgstr ""
+
+#: build/network.js:240
+#: build/network.js:246
+msgid "Changed here"
+msgstr ""
+
+#: build/network.js:240
+msgid "Duplicate"
+msgstr ""
+
+#: build/network.js:240
+msgid "In the trash"
+msgstr ""
+
+#: build/network.js:240
+msgid "Not used by other sites"
+msgstr ""
+
+#: build/network.js:240
+msgid "Media item"
+msgstr ""
+
+#: build/network.js:240
+msgid "File"
+msgstr ""
+
+#: build/network.js:240
+msgid "Sites using it"
+msgstr ""
+
+#: build/network.js:240
+msgid "None"
+msgstr ""
+
+#: build/network.js:240
+msgid "Network items"
+msgstr ""
+
+#: build/network.js:240
+#: build/network.js:247
+msgid "To look at"
+msgstr ""
+
+#. translators: %d: number of network items.
+#: build/network.js:241
+#, js-format
+msgid "%d network item with local changes"
+msgid_plural "%d network items with local changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of network items.
+#: build/network.js:242
+#, js-format
+msgid "%d network item not found in content"
+msgid_plural "%d network items not found in content"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of network items.
+#: build/network.js:243
+#, js-format
+msgid "%d duplicate"
+msgid_plural "%d duplicates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/network.js:243
+#: build/network.js:246
+#: build/network.js:247
+msgid "Nothing"
+msgstr ""
+
+#: build/network.js:243
+msgid "Search shared items"
+msgstr ""
+
+#: build/network.js:243
+msgid "No media hub shares media items yet."
+msgstr ""
+
+#. translators: %d: number of network items.
+#: build/network.js:244
+#, js-format
+msgid "Delete %d network item from its site? No content there uses it. The file stays on its media hub, and the item can be added again from Media, Network media."
+msgid_plural "Delete %d network items from their sites? No content there uses them. The files stay on their media hubs, and the items can be added again from Media, Network media."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: media title, 2: site name.
+#: build/network.js:245
+#, js-format
+msgid "%1$s, on %2$s"
+msgstr ""
+
+#: build/network.js:245
+msgid "Delete"
+msgstr ""
+
+#: build/network.js:245
+#: build/network.js:247
+msgid "Network item"
+msgstr ""
+
+#: build/network.js:245
+msgid "Media hub item"
+msgstr ""
+
+#. translators: 1: media item title, 2: media hub name.
+#: build/network.js:246
+#, js-format
+msgid "%1$s (on %2$s)"
+msgstr ""
+
+#: build/network.js:246
+msgid "Used in"
+msgstr ""
+
+#. translators: %d: number of posts, featured images, logo or icon using the item.
+#: build/network.js:247
+#, js-format
+msgid "%d place"
+msgid_plural "%d places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/network.js:247
+msgid "Edit on its site"
+msgstr ""
+
+#: build/network.js:247
+msgid "Delete from its site"
+msgstr ""
+
+#: build/network.js:247
+msgid "Delete network items"
+msgstr ""
+
+#: build/network.js:247
+#: build/network.js:266
+msgid "Search network items"
+msgstr ""
+
+#: build/network.js:247
+msgid "No site holds network items."
+msgstr ""
+
+#: build/network.js:247
+msgid "Ready"
+msgstr ""
+
+#: build/network.js:247
+msgid "Cannot be converted"
+msgstr ""
+
+#: build/network.js:247
+msgid "New file on its site"
+msgstr ""
+
+#: build/network.js:247
+msgid "(renamed: the name exists there)"
+msgstr ""
+
+#: build/network.js:247
+msgid "Files to copy"
+msgstr ""
+
+#. translators: 1: number of files, 2: total size.
+#: build/network.js:248
+#, js-format
+msgid "%1$d file, %2$s"
+msgid_plural "%1$d files, %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/network.js:248
+msgid "Content to update"
+msgstr ""
+
+#. translators: %d: number of posts, pages, templates or patterns.
+#: build/network.js:249
+#, js-format
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of network items.
+#: build/network.js:250
+#, js-format
+msgid "%d network item deleted from its site."
+msgid_plural "%d network items deleted from their sites."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/network.js:250
+msgid "Reading the sites…"
+msgstr ""
+
+#. translators: 1: number of media hubs, 2: number of shared items, 3: number of items used by other sites, 4: number of network items, 5: number of sites.
+#: build/network.js:251
+#, js-format
+msgid "%1$d media hubs share %2$d media items; other sites use %3$d of them. Those sites hold %4$d network items in all, on %5$d sites."
+msgstr ""
+
+#. translators: 1: name and address of the only media hub (the network's main site), 2: number of shared items, 3: number of items used by other sites, 4: number of network items, 5: number of sites.
+#: build/network.js:252
+#, js-format
+msgid "%1$s shares %2$d media items; other sites use %3$d of them. Those sites hold %4$d network items in all, on %5$d sites."
+msgstr ""
+
+#: build/network.js:252
+msgid "“Not found in content” means the item appears in no post, page, template, featured image, site logo or icon of its site, for example because it was picked in the media dialog and then not inserted. It is a hint: a reference typed by hand is not seen."
+msgstr ""
+
+#: build/network.js:252
+#: build/network.js:266
+msgid "Check again"
+msgstr ""
+
+#: build/network.js:252
+msgid "Repair usage records"
+msgstr ""
+
+#. translators: %d: number of media items.
+#: build/network.js:253
+#, js-format
+msgid "The usage record of %d media item was repaired."
+msgid_plural "The usage records of %d media items were repaired."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of media items.
+#: build/network.js:254
+#, js-format
+msgid "The usage record of %d media item does not match what the sites hold. Windrose Anchors uses this record to refuse deleting items that sites use. Repairing rewrites it from the sites."
+msgid_plural "The usage records of %d media items do not match what the sites hold. Windrose Anchors uses these records to refuse deleting items that sites use. Repairing rewrites them from the sites."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/network.js:254
+msgid "Shared items"
+msgstr ""
+
+#: build/network.js:254
+msgid "Network items on sites"
+msgstr ""
+
+#: build/network.js:254
+msgid "Checking the network items of every site (dry run)…"
+msgstr ""
+
+#: build/network.js:254
+msgid "Leave safely gives each network item a file of its own: the file and its sizes are copied from its media hub into the uploads folder of the site that uses it, the item becomes a normal media item there (same ID, title, alternative text, caption and description), and the content of that site points to the copies. The media hubs’ files are not changed."
+msgstr ""
+
+#: build/network.js:254
+msgid "Run it before deactivating Windrose Anchors (for every site), or before exporting one site alone or moving it out of the network (for that site). Without it, network items have no file once Windrose Anchors is off."
+msgstr ""
+
+#. translators: %d: number of network items.
+#: build/network.js:255
+#, js-format
+msgid "%d network item is now a normal media item of its site."
+msgid_plural "%d network items are now normal media items of their sites."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of posts, pages, templates or patterns.
+#: build/network.js:256
+#, js-format
+msgid "Content updated in %d post."
+msgid_plural "Content updated in %d posts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/network.js:256
+msgid "No site holds network items: nothing depends on Windrose Anchors. It can be deactivated without breaking any site."
+msgstr ""
+
+#: build/network.js:256
+msgid "Plugins"
+msgstr ""
+
+#: build/network.js:256
+msgid "Network items of"
+msgstr ""
+
+#. translators: %d: number of network items.
+#: build/network.js:257
+#, js-format
+msgid "Every site (%d)"
+msgstr ""
+
+#. translators: 1: site name, 2: number of network items.
+#: build/network.js:258
+#, js-format
+msgid "%1$s (%2$d)"
+msgstr ""
+
+#. translators: %d: number of network items.
+#: build/network.js:259
+#, js-format
+msgid "Ready: %d network item."
+msgid_plural "Ready: %d network items."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: total size.
+#: build/network.js:260
+#, js-format
+msgid "%1$d file to copy (%2$s)."
+msgid_plural "%1$d files to copy (%2$s)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of posts, pages, templates or patterns.
+#: build/network.js:261
+#, js-format
+msgid "Content to update in %d post."
+msgid_plural "Content to update in %d posts."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of network items.
+#: build/network.js:262
+#, js-format
+msgid "%d cannot be converted (see the table)."
+msgid_plural "%d cannot be converted (see the table)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: size needed, 2: free space.
+#: build/network.js:263
+#, js-format
+msgid "Not enough disk space: %1$s needed, %2$s free."
+msgstr ""
+
+#: build/network.js:263
+msgid "First remove the Network tab from every site (no new network items while converting)"
+msgstr ""
+
+#. translators: %s: site name.
+#: build/network.js:264
+#, js-format
+msgid "First remove the Network tab from %s (no new network items while converting)"
+msgstr ""
+
+#: build/network.js:264
+msgid "I have a backup of the database and of the uploads folder"
+msgstr ""
+
+#: build/network.js:264
+msgid "Converting network items…"
+msgstr ""
+
+#. translators: %d: number of network items.
+#: build/network.js:265
+#, js-format
+msgid "%d network item converted."
+msgid_plural "%d network items converted."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of network items.
+#: build/network.js:266
+#, js-format
+msgid "Convert %d network item"
+msgid_plural "Convert %d network items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/network.js:266
+msgid "Converting network items"
+msgstr ""

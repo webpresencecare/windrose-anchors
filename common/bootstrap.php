@@ -10,7 +10,9 @@
  * This file is identical in every copy except the version line, and its shape must never change: an old plugin's copy
  * may be the one that defines the loader below.
  *
- * Source: windrose-helm/common/. Never edit a copy inside another plugin; run windrose-helm/bin/sync-common.sh instead.
+ * Source: the `common/` folder of Windrose Helm (https://github.com/webpresencecare/windrose-helm). The library is
+ * changed there only, never in the copy inside another plugin: `bin/sync-common.sh` of that repository then copies it
+ * into each other Windrose plugin.
  *
  * @package Windrose\Common
  */
@@ -46,7 +48,7 @@ if ( ! isset( $GLOBALS['windrose_common_copies'] ) || ! is_array( $GLOBALS['wind
 	$GLOBALS['windrose_common_copies'] = array();
 }
 // This copy's version: the only line that differs between copies.
-$GLOBALS['windrose_common_copies'][ __DIR__ ] = '1.5.1';
+$GLOBALS['windrose_common_copies'][ __DIR__ ] = '1.5.2';
 
 // A plugin included after plugins_loaded (for example during its own activation) still gets the library.
 if ( did_action( 'plugins_loaded' ) ) {

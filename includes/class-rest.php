@@ -3,10 +3,10 @@
  * REST routes (namespace windrose-anchors/v1), always on the current site: the browser never calls another site, so
  * mapped domains work. The hub is read server side.
  *
- * | Route                  | Method | Permission (on the current site)                          |
+ * | Route                  | Method | Permission callback (on the current site); then what the route itself checks |
  * |------------------------|--------|-----------------------------------------------------------|
  * | /network               | GET    | `upload_files`, site allowed                              |
- * | /proxies               | POST   | `upload_files`, site allowed, not the hub; `edit_post` on the post it is attached to |
+ * | /proxies               | POST   | `upload_files`, site allowed; `edit_post` on the post it is attached to (when one is named) |
  * | /proxies/<id>/reset    | POST   | `edit_post` on the network item                           |
  * | /sites                 | GET, POST | `manage_network_options`                               |
  * | /hubs                  | GET, POST (make a site a hub or not) | `manage_network_options`                    |
@@ -14,18 +14,21 @@
  * | /hubs/follow           | POST (follow language groups or not) | `manage_network_options`                    |
  * | /usage                 | GET    | `manage_network_options`                                  |
  * | /usage/repair          | POST   | `manage_network_options`                                  |
- * | /usage/delete          | POST   | `manage_network_options`; on each item's site `delete_post` |
- * | /leave                 | GET (dry run), POST (convert) | `manage_network_options`; on each item's site `upload_files` and `edit_post` |
+ * | /usage/delete          | POST   | `manage_network_options`; then, for each item on its site, `delete_post` |
+ * | /leave                 | GET (dry run), POST (convert) | `manage_network_options`; then, for each item on its site, `upload_files` and `edit_post` |
+ *
+ * On a media hub, /proxies passes its permission check and then answers 400 (`windrose_anchors_hub`): a hub uses its
+ * own media items directly (Proxy::create()).
  *
  * /network lists shared hub items. Other sites only get items that are not private and not attached to an unpublished
  * post (an item attached to an unpublished post is listed only to people who may read that post on the hub, with the
- * reason in `windroseAnchors.unpublished`), with negative IDs (minus the hub ID) so they never collide with their own attachments, and without edit
- * links, nonces or author names, and with the ID of their own network item of it (`windroseAnchors.local`, 0 when
- * none; filter `local` = yes or no). Every site sees the items of its own media hub; a hub gets all its shared
- * items, as they are.
+ * reason in `windroseAnchors.unpublished`), with negative IDs (minus the hub ID) so they never collide with their own
+ * attachments, and without edit links, nonces or author names, and with the ID of their own network item of it
+ * (`windroseAnchors.local`, 0 when none; filter `local` = yes or no). Every site sees the items of its own media
+ * hub; a hub gets all its shared items, as they are.
  *
- * Core's own route `/wp/v2/media` also gets Windrose Anchors' data, so core screens (and the DataViews Media
- * Library WordPress is building on that route) can show and filter network media:
+ * Core's own route `/wp/v2/media` also gets Windrose Anchors' data, so any screen or code that reads media from that
+ * route can show and filter network media:
  *
  * - field `windrose_anchors` (for people who may upload files, otherwise null): on a media hub `shared` and
  *   `usage` (site IDs); on other sites `network` (whether it is a network item), `hub` and `overridden`;
@@ -567,7 +570,8 @@ final class Rest {
 						'windrose_anchors_readable' => $readable,
 						'ignore_sticky_posts'       => true,
 						'post__in'                  => 'yes' === $local ? array_merge( array( 0 ), array_keys( $held ) ) : array(),
-						'post__not_in'              => 'no' === $local ? array_keys( $held ) : array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- This site's own items, usually few.
+						// This site's own items, usually few.
+						'post__not_in'              => 'no' === $local ? array_keys( $held ) : array(),
 					)
 				);
 				remove_filter( 'posts_where', $listable, 10 );

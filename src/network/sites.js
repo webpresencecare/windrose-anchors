@@ -377,7 +377,7 @@ export default function SitesScreen() {
 					</p>
 					<p>
 						{ __(
-							'The main site is always a media hub, and the hub of every site by default. Other sites can be hubs too, for example the main site of each language project, so each project has its own shared media.',
+							'The main site is always a media hub, and the hub of every site by default. Other sites can be hubs too, for example the main site of each language group, so each group has its own shared media.',
 							'windrose-anchors'
 						) }
 					</p>

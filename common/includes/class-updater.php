@@ -20,8 +20,10 @@
  * Before WordPress unpacks anything (`upgrader_pre_download`), the package is downloaded here, its size and sha256 are
  * compared with the release, and every file in the zip must sit in a `<slug>/` folder. Anything else stops the update.
  *
- * Requests: GitHub's API only, User-Agent "Windrose", no site data. Results are cached 12 hours (1 hour when nothing
- * usable was found).
+ * Requests: GitHub's API (api.github.com) for the release and, for a download, the host that API redirects to, one
+ * of `DOWNLOAD_HOSTS` (objects.githubusercontent.com, release-assets.githubusercontent.com or
+ * github-releases.githubusercontent.com); User-Agent "Windrose", no site data. Results are cached 12 hours (1 hour
+ * when nothing usable was found).
  *
  * A plugin folder that is a git working copy (has a `.git` folder) is never updated: an update would replace the code
  * being worked on. Filter: `windrose_common_update_checks`.
@@ -241,7 +243,7 @@ final class Updater {
 		$code           = (int) wp_remote_retrieve_response_code( $response );
 		$result['code'] = $code;
 		if ( 404 === $code ) {
-			// No published release.
+			// No published release yet, or the repository cannot be read.
 			$result['status'] = 'none';
 			return $result;
 		}

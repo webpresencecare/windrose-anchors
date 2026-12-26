@@ -79,6 +79,18 @@ class ShareAndEditTest extends Anchors_TestCase {
 		$this->assertArrayNotHasKey( 'windrose_anchors_unshare', $actions );
 	}
 
+	public function test_row_actions_name_the_item_for_screen_readers(): void {
+		$hub     = $this->hub_image( false );
+		$actions = apply_filters( 'media_row_actions', array(), get_post( $hub ), false );
+		$this->assertStringContainsString( 'aria-label="' . esc_attr( 'Share “Canola field” with the network' ) . '"', $actions['windrose_anchors_share'] );
+		$this->assertStringContainsString( '>Share with the network</a>', $actions['windrose_anchors_share'] );
+
+		$this->assertTrue( Hub::set_shared( $hub, true ) );
+		$actions = apply_filters( 'media_row_actions', array(), get_post( $hub ), false );
+		$this->assertStringContainsString( 'aria-label="' . esc_attr( 'Stop sharing “Canola field” with the network' ) . '"', $actions['windrose_anchors_unshare'] );
+		$this->assertStringContainsString( '>Stop sharing</a>', $actions['windrose_anchors_unshare'] );
+	}
+
 	public function test_an_author_shares_only_their_own_media(): void {
 		$author = self::factory()->user->create( array( 'role' => 'author' ) );
 		$own    = $this->hub_image( false, 'canola.jpg', array( 'post_author' => $author ) );

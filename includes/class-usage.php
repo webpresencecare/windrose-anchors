@@ -17,11 +17,14 @@
  * | hub-missing            | The hub item no longer exists: this network item has no file                      |
  * | trash                  | In the site's trash                                                               |
  *
- * "Not found in content" follows WordPress's coming media usage detection (references()), so both agree. It is a
- * hint: a reference kept elsewhere (another plugin's meta, a menu) is not seen.
+ * "Not found in content" looks for media the way Gutenberg pull request 84300 does (references()). That pull request
+ * ("Media Library: find attachments not used anywhere on the site", https://github.com/WordPress/gutenberg/pull/84300)
+ * proposes an "Unused" view of the Media Library; it is open, and not part of WordPress 7.2. It is a hint: a
+ * reference kept elsewhere (another plugin's meta, a menu) is not seen.
  *
- * On the main site, items that other sites use count as used for that detection too (network_used_ids()), so
- * WordPress's coming "Unused" view does not offer them for clean-up.
+ * On a media hub, items that other sites use are added to the answer of that pull request's filter
+ * `gutenberg_used_attachment_ids` (network_used_ids()), so that its "Unused" view would not offer them for clean-up.
+ * Nothing calls that filter in WordPress 7.2; it runs only where that pull request's code is installed.
  *
  * @package Windrose\Anchors
  */
@@ -44,8 +47,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Usage {
 
 	/**
-	 * Media blocks and the attribute holding the attachment ID: the same map as WordPress's coming media usage
-	 * detection (MEDIA_ID_ATTRIBUTES of Gutenberg pull request 84300).
+	 * Media blocks and the attribute holding the attachment ID: the same map as MEDIA_ID_ATTRIBUTES of Gutenberg pull
+	 * request 84300 (https://github.com/WordPress/gutenberg/pull/84300, open, not part of WordPress 7.2).
 	 */
 	public const MEDIA_ID_ATTRIBUTES = array(
 		'core/image'          => 'id',
@@ -65,8 +68,8 @@ final class Usage {
 	public const DELETE_BATCH = 50;
 
 	/**
-	 * Hooks WordPress's coming media usage detection (Gutenberg pull request 84300, filter
-	 * `gutenberg_used_attachment_ids`; to be renamed when it moves into core).
+	 * Answers the filter `gutenberg_used_attachment_ids` of Gutenberg pull request 84300 (see the file comment). The
+	 * name is the one that pull request uses; nothing calls it in WordPress 7.2.
 	 *
 	 * @return void
 	 */
@@ -180,7 +183,7 @@ final class Usage {
 	/**
 	 * Deletes network items that no content of their site uses (Usage, "Delete from its site"). Checked again here,
 	 * item by item: a network item of another site, a site of this network, the right to delete it on its site, and
-	 * still found in no content. The main site's file is never touched (deletion guard).
+	 * still found in no content. The media hub's file is never touched (deletion guard).
 	 *
 	 * @param array<int, mixed> $items Items as [ 'site' => site ID, 'id' => network item ID ].
 	 * @return list<array{site: int, id: int, ok: bool, message: string}>
@@ -325,13 +328,13 @@ final class Usage {
 	}
 
 	/**
-	 * How many places of the current site use each attachment, found the way WordPress's coming media usage
-	 * detection finds them (Gutenberg pull request 84300, "Media Library: find attachments not used anywhere"):
+	 * How many places of the current site use each attachment, found the way Gutenberg pull request 84300 ("Media
+	 * Library: find attachments not used anywhere on the site", see the file comment) finds them:
 	 *
 	 * - a media block's ID attribute (MEDIA_ID_ATTRIBUTES), read from the block delimiters;
 	 * - classic markup: the class `wp-image-<id>` or the id `wp-attachment-<id>` of a tag (read with the HTML API: the
 	 *   same words in a text do not count), `[gallery ids="..."]`;
-	 * - the attachment's address (its `guid`, the main site's file for a network item) in content;
+	 * - the attachment's address (its `guid`; for a network item, the address of the media hub's file) in content;
 	 * - featured images, site logo, site icon, classic theme logo.
 	 *
 	 * Posts in the trash, auto-drafts, revisions and the post types that hold no content (menus, oEmbed cache...)
@@ -416,7 +419,7 @@ final class Usage {
 	}
 
 	/**
-	 * Block name => attribute holding an attachment ID (the same map as WordPress's coming media usage detection).
+	 * Block name => attribute holding an attachment ID (MEDIA_ID_ATTRIBUTES, changed by the filter below).
 	 *
 	 * @return array<string, string>
 	 */

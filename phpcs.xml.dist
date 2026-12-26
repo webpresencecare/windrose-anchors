@@ -29,7 +29,6 @@
 		</properties>
 	</rule>
 	<!-- Tests: PHPUnit naming, self-explaining test names instead of doc comments, plain file functions on temporary files. -->
-	<exclude-pattern>*/tests/phpunit/fixtures/*</exclude-pattern>
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>*/tests/*</exclude-pattern>
 	</rule>

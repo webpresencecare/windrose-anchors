@@ -681,7 +681,7 @@ export default function UsageScreen() {
 									summary.sites || 0
 								)
 							: sprintf(
-									/* translators: 1: main site name and address, 2: number of shared items, 3: number of items used by other sites, 4: number of network items, 5: number of sites. */
+									/* translators: 1: name and address of the only media hub (the network's main site), 2: number of shared items, 3: number of items used by other sites, 4: number of network items, 5: number of sites. */
 									__(
 										'%1$s shares %2$d media items; other sites use %3$d of them. Those sites hold %4$d network items in all, on %5$d sites.',
 										'windrose-anchors'

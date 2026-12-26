@@ -2,14 +2,15 @@
  * Windrose Anchors in the media modal (Backbone, still WordPress's default modal in 7.2):
  *
  * - a "Network" tab next to "Upload files" and "This site" (core's "Media Library" tab), on sites allowed to use
- *   network media. It lists the main site's shared items through windrose-anchors/v1/network on the current site;
+ *   network media. It lists the shared items of the site's media hub through windrose-anchors/v1/network on the
+ *   current site;
  * - on other sites, network items carry negative IDs (minus the hub ID). Picking one asks the current site for its
  *   network item (created once, then reused) and puts that local item in the selection instead, so blocks and
  *   fields always get an attachment of their own site. Nothing is selected until it exists;
- * - on the main site, the items are the main site's own, and files uploaded while the Network tab is open are
+ * - on a media hub, the items are the hub's own, and files uploaded while the Network tab is open are
  *   shared at once (classic uploader and the REST uploads of 7.2's block editor);
  * - "Reset to network values" in the attachment details of a network item;
- * - no "Edit Image" button for network items, nor for main site items that other sites use;
+ * - no "Edit Image" button for network items, nor for a hub's items that other sites use;
  * - network filters in the type menu of the Media Library grid, and a badge on network and shared items;
  * - "Delete from this site" instead of "Delete permanently" on network items.
  */
@@ -300,7 +301,7 @@ function watchSelection( frame, selection ) {
 }
 
 /**
- * On the main site, whether the Network tab is open (and in which frame), for uploads.
+ * On a media hub, whether the Network tab is open (and in which frame), for uploads.
  */
 const sharing = { active: false, frame: null };
 
@@ -316,7 +317,7 @@ function reloadOpenTab() {
 }
 
 /**
- * On the main site: WordPress 7.2's block editor uploads through the REST API (POST /wp/v2/media, then sideload
+ * On a media hub: WordPress 7.2's block editor uploads through the REST API (POST /wp/v2/media, then sideload
  * and finalize for client-side image processing). While the Network tab is open, the new item's request carries a
  * nonce in the X-Windrose-Anchors-Share header and the server shares it at once.
  */
@@ -346,7 +347,7 @@ function shareRestUploads() {
 }
 
 /**
- * On the main site: uploads made while the Network tab is open are shared at once (classic uploader).
+ * On a media hub: uploads made while the Network tab is open are shared at once (classic uploader).
  *
  * @param {Object}  frame Media frame.
  * @param {boolean} on    Whether the Network tab is open.
@@ -480,7 +481,7 @@ function forgetMissingTab() {
 }
 
 /**
- * No "Edit Image" for network items, nor for main site items that other sites use (the server refuses anyway).
+ * No "Edit Image" for network items, nor for a hub's items that other sites use (the server refuses anyway).
  */
 function hideImageEditor() {
 	const views = [ media.view.Attachment.Details ];
@@ -549,7 +550,7 @@ function addLibraryFilters() {
 }
 
 /**
- * A badge on media tiles: "From the network" on other sites, "Shared" on the main site (not in the Network tab,
+ * A badge on media tiles: "From the network" on other sites, "Shared" on a media hub (not in the Network tab,
  * where every item is). In the Network tab, "Not published yet" on an item attached to a draft of the media hub,
  * which only the people who can read that draft see. Screen readers get it in the tile's name.
  */
@@ -601,7 +602,7 @@ function addBadges() {
 
 /**
  * On other sites, a network item is deleted from this site only: "Delete from this site" instead of "Delete
- * permanently" in the dialog and grid view details, and a confirmation saying the file stays on the main site.
+ * permanently" in the dialog and grid view details, and a confirmation saying the file stays on its media hub.
  */
 function deleteFromThisSite() {
 	const Details = media.view.Attachment.Details;

@@ -86,11 +86,11 @@ test.afterAll( () => {
 } );
 
 /**
- * WordPress's bundled MediaElement throws this when a video in the dialog's details sidebar loads its metadata
+ * The MediaElement bundled with WordPress 7.2 throws this when a video in the dialog's details sidebar loads its metadata
  * after the sidebar was redrawn and its player removed (setResponsiveMode() reads `parentNode.length` of a container
  * no longer in the page). It happens on the plain "This site" tab too; picking a network video makes it likelier,
  * since the sidebar is redrawn when the site's own item replaces the network item. Nothing visible breaks.
- * Remove once fixed: https://core.trac.wordpress.org/ticket/62634
+ * The same error is reported in https://core.trac.wordpress.org/ticket/62634 ("Error in mediaelement-and-player.js").
  *
  * @param {Error} error Page error.
  * @return {boolean} True for that MediaElement error.

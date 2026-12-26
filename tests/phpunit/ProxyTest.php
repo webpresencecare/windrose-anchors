@@ -313,17 +313,17 @@ class ProxyTest extends Anchors_TestCase {
 		// Mapped domain.
 		$this->assertSame(
 			'https://example.org/wp-content/uploads',
-			Hub::real_baseurl( 'https://exemple.fr/wp-content/uploads', 'https://exemple.fr/wp-content', 'https://exemple.fr', 'https://example.org' )
+			Hub::real_baseurl( 'https://fr.example/wp-content/uploads', 'https://fr.example/wp-content', 'https://fr.example', 'https://example.org' )
 		);
 		// WP_CONTENT_URL set in wp-config.php (a CDN for example): the same for every site.
 		$this->assertSame(
 			'https://cdn.example.net/content/uploads',
-			Hub::real_baseurl( 'https://cdn.example.net/content/uploads', 'https://cdn.example.net/content', 'https://exemple.fr', 'https://example.org' )
+			Hub::real_baseurl( 'https://cdn.example.net/content/uploads', 'https://cdn.example.net/content', 'https://fr.example', 'https://example.org' )
 		);
 		// upload_url_path set on the hub.
 		$this->assertSame(
 			'https://media.example.org',
-			Hub::real_baseurl( 'https://media.example.org', 'https://exemple.fr/wp-content', 'https://exemple.fr', 'https://example.org' )
+			Hub::real_baseurl( 'https://media.example.org', 'https://fr.example/wp-content', 'https://fr.example', 'https://example.org' )
 		);
 	}
 

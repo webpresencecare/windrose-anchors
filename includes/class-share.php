@@ -1,9 +1,9 @@
 <?php
 /**
- * Sharing on media hubs (the main site and any other hub): "Share with the network" in the attachment details (media modal, grid and edit screen),
- * row actions in the list view, and uploads from the Network tab shared at once (classic uploader and REST uploads).
- * The Network column, filters and bulk actions are in Library. Every callback checks that the current site is the
- * hub, also under switch_to_blog().
+ * Sharing on media hubs (the main site and any other hub): "Share with the network" in the attachment details (media
+ * modal, grid and edit screen), row actions in the list view, and uploads from the Network tab shared at once (classic
+ * uploader and REST uploads). The Network column, filters and bulk actions are in Library. Every callback checks that
+ * the current site is a hub, also under switch_to_blog().
  *
  * Stopping sharing is refused while sites use the item. Only attachments of the hub can be shared.
  *
@@ -139,12 +139,14 @@ final class Share {
 			self::ACTION . '_' . $id
 		);
 		$label = $shared ? __( 'Stop sharing', 'windrose-anchors' ) : __( 'Share with the network', 'windrose-anchors' );
-		$aria  = sprintf(
+		if ( $shared ) {
 			/* translators: %s: media item title. */
-			$shared ? __( 'Stop sharing “%s” with the network', 'windrose-anchors' ) : __( 'Share “%s” with the network', 'windrose-anchors' ),
-			_draft_or_post_title( $post )
-		);
-		$actions[ 'windrose_anchors_' . $do ] = sprintf( '<a href="%1$s" aria-label="%2$s">%3$s</a>', esc_url( $url ), esc_attr( $aria ), esc_html( $label ) );
+			$aria = __( 'Stop sharing “%s” with the network', 'windrose-anchors' );
+		} else {
+			/* translators: %s: media item title. */
+			$aria = __( 'Share “%s” with the network', 'windrose-anchors' );
+		}
+		$actions[ 'windrose_anchors_' . $do ] = sprintf( '<a href="%1$s" aria-label="%2$s">%3$s</a>', esc_url( $url ), esc_attr( sprintf( $aria, _draft_or_post_title( $post ) ) ), esc_html( $label ) );
 		return $actions;
 	}
 
@@ -200,7 +202,7 @@ final class Share {
 	}
 
 	/**
-	 * An upload made through the REST API from the Network tab of the main site (WordPress 7.2's block editor) is
+	 * An upload made through the REST API from the Network tab of a media hub (WordPress 7.2's block editor) is
 	 * shared at once: the media script sends a nonce in the `X-Windrose-Anchors-Share` header.
 	 *
 	 * @param WP_Post         $attachment New attachment.
@@ -220,7 +222,7 @@ final class Share {
 	}
 
 	/**
-	 * An upload made from the Network tab of the main site with the classic uploader is shared at once.
+	 * An upload made from the Network tab of a media hub with the classic uploader is shared at once.
 	 *
 	 * @param int|string $post_id New attachment ID.
 	 * @return void

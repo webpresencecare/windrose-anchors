@@ -176,7 +176,7 @@ final class Content {
 	 */
 	private static function local_id( int $hub_id, int $parent_id ): int {
 		if ( Settings::is_hub() ) {
-			// On the main site, the item is its own.
+			// On a media hub, the item is the hub's own.
 			return 'attachment' === get_post_type( $hub_id ) ? $hub_id : 0;
 		}
 		if ( ! Settings::site_allowed() || ! current_user_can( 'upload_files' ) ) {
