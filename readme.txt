@@ -4,7 +4,7 @@ Tags: multisite, media library, network media, shared media
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.6.8
+Stable tag: 0.6.9
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,9 @@ Uninstalling removes the list of allowed sites and the media hub settings. It ke
 Yes. I write the Windrose plugins and themes with Claude Code, Anthropic's AI coding assistant: I design each feature, test it on real sites and review every release, and every commit written with Claude says so. Independent reviews are welcome on GitHub.
 
 == Changelog ==
+
+= 0.6.9 =
+* French translation (fr_FR): every text of the plugin, in the release zip. No change in behavior.
 
 = 0.6.8 =
 * Network admin, Sites: the text about media hubs says "language group" where it said "language project".

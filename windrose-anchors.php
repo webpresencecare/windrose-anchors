@@ -3,7 +3,7 @@
  * Plugin Name:       Windrose Anchors - Network Media
  * Plugin URI:        https://www.webpresencecare.com/plugins
  * Description:       Network media: media hubs (the main site, and any other site you choose) share items of their media library. Shared items appear in a Network tab and Network inserter sources on every allowed site, as local items with their own title, alt text, caption and description, while the file stays on its hub. Leave safely turns them into normal media items before deactivation.
- * Version:           0.6.8
+ * Version:           0.6.9
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            Patricia BT
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WINDROSE_ANCHORS_VERSION', '0.6.8' );
+define( 'WINDROSE_ANCHORS_VERSION', '0.6.9' );
 define( 'WINDROSE_ANCHORS_FILE', __FILE__ );
 define( 'WINDROSE_ANCHORS_DIR', __DIR__ );
 
