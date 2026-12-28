@@ -57,7 +57,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Rest {
 
-	public const NAMESPACE = 'windrose-anchors/v1';
+	public const REST_NAMESPACE = 'windrose-anchors/v1';
 
 	/**
 	 * Hooks the routes.
@@ -177,7 +177,7 @@ final class Rest {
 	 */
 	public static function register_routes(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/network',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -216,7 +216,7 @@ final class Rest {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/proxies',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -237,7 +237,7 @@ final class Rest {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/proxies/(?P<id>\d+)/reset',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -246,7 +246,7 @@ final class Rest {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/sites',
 			array(
 				array(
@@ -296,7 +296,7 @@ final class Rest {
 		);
 		$network_admin = static fn(): bool => current_user_can( 'manage_network_options' );
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/hubs',
 			array(
 				array(
@@ -323,7 +323,7 @@ final class Rest {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/hubs/choose',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -348,7 +348,7 @@ final class Rest {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/hubs/follow',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -363,7 +363,7 @@ final class Rest {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/usage',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -372,7 +372,7 @@ final class Rest {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/usage/repair',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -386,7 +386,7 @@ final class Rest {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/usage/delete',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -418,7 +418,7 @@ final class Rest {
 			)
 		);
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/leave',
 			array(
 				array(

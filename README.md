@@ -99,7 +99,7 @@ PHP checks: `composer install`, then `vendor/bin/phpcs --standard=phpcs.xml.dist
 wp i18n make-pot . languages/windrose-anchors.pot --exclude=node_modules,vendor,tests,src,bin,stubs,dist --headers='{"Report-Msgid-Bugs-To":"https://github.com/webpresencecare/windrose-anchors/issues"}'
 ```
 
-**On GitHub**, `.github/workflows/ci.yml` runs on every push to `main` and every pull request: `php -l` on PHP 8.4 and 8.5, PHPCS, PHPStan (PHP 8.4), JavaScript and style lint with a fresh build equal to the committed `build/`, PHPUnit multisite on PHP 8.4 and 8.5 against the newest WordPress release and the nightly (`bin/install-wp-tests.sh`, `WP_BUILD`). Playwright stays local (it needs a running network).
+**On GitHub**, `.github/workflows/ci.yml` runs on every push to `main` and every pull request: `php -l` on PHP 8.4, 8.5 and 8.6, PHPCS, PHPStan (PHP 8.4), JavaScript and style lint with a fresh build equal to the committed `build/`, PHPUnit multisite on PHP 8.4, 8.5 and 8.6 against the newest WordPress release and the nightly (`bin/install-wp-tests.sh`, `WP_BUILD`). Playwright stays local (it needs a running network).
 
 ## Status
 
