@@ -44,6 +44,9 @@ final class Leave {
 	/** Network items converted per request. */
 	public const BATCH = 20;
 
+	/** Posts read at a time by the dry run. */
+	private const SCAN = 200;
+
 	/**
 	 * Dry run: what converting the network items of one site (or of every site) would do.
 	 *
@@ -51,22 +54,29 @@ final class Leave {
 	 * @return array{items: list<PlanRow>, summary: array{ready: int, problems: int, files: int, bytes: int, posts: int, sites: int, freeBytes: int|null}, allowed: list<int>}
 	 */
 	public static function plan( int $site_id = 0 ): array {
-		$items    = array();
-		$post_ids = array();
+		$items = array();
+		$posts = 0;
 		foreach ( self::sites( $site_id ) as $site ) {
-			$rows = Usage::site_proxies( $site );
-			if ( array() === $rows ) {
-				continue;
-			}
 			switch_to_blog( $site );
 			try {
+				$rows = Usage::held_items();
+				if ( array() === $rows ) {
+					continue;
+				}
+				self::prime( $rows );
+				$name  = Usage::site_name( $site );
+				$plans = array();
 				foreach ( $rows as $row ) {
-					$plan              = self::plan_one( $row['id'] );
-					$post_ids[ $site ] = array_merge( $post_ids[ $site ] ?? array(), $plan['postIds'] );
-					$items[]           = array(
-						'key'      => $row['key'],
+					$plans[ $row['id'] ] = self::plan_one( $row['id'] );
+				}
+				$content = self::posts_by_item( array_map( static fn( array $plan ): array => $plan['pairs'], $plans ) );
+				$posts  += $content['posts'];
+				foreach ( $rows as $row ) {
+					$plan    = $plans[ $row['id'] ];
+					$items[] = array(
+						'key'      => $site . ':' . $row['id'],
 						'site'     => $site,
-						'siteName' => $row['siteName'],
+						'siteName' => $name,
 						'id'       => $row['id'],
 						'title'    => $row['title'],
 						'hub'      => $row['hub'],
@@ -75,7 +85,7 @@ final class Leave {
 						'bytes'    => $plan['bytes'],
 						'target'   => $plan['target'],
 						'renamed'  => $plan['renamed'],
-						'posts'    => count( $plan['postIds'] ),
+						'posts'    => $content['items'][ $row['id'] ] ?? 0,
 						'status'   => array() === $plan['problems'] ? 'ready' : 'problem',
 						'problems' => $plan['problems'],
 						'warnings' => $plan['warnings'],
@@ -86,10 +96,6 @@ final class Leave {
 			}//end try
 		}//end foreach
 		$ready = array_filter( $items, static fn( array $row ): bool => 'ready' === $row['status'] );
-		$posts = 0;
-		foreach ( $post_ids as $ids ) {
-			$posts += count( array_unique( $ids ) );
-		}
 		// Free space where the copies go: the uploads folder of each site with something ready to convert (the smallest
 		// when they differ; shown to network administrators).
 		$free = null;
@@ -189,10 +195,31 @@ final class Leave {
 	}
 
 	/**
-	 * Plan for one network item (runs on its site).
+	 * Loads the posts and meta of a site's network items and of their hub items in a few queries, not some per item
+	 * (runs on the site that holds them).
+	 *
+	 * @param array<int, array{id: int, title: string, status: string, hub: int}> $rows Network items.
+	 * @return void
+	 */
+	private static function prime( array $rows ): void {
+		_prime_post_caches( array_column( $rows, 'id' ), false, true );
+		$hubs = array();
+		foreach ( $rows as $row ) {
+			$hubs[ Proxy::hub_site_of( $row['id'] ) ][] = $row['hub'];
+		}
+		foreach ( $hubs as $site => $ids ) {
+			// An item can name a site that is not there (any more).
+			if ( get_site( $site ) instanceof \WP_Site ) {
+				Hub::on_hub( static fn() => _prime_post_caches( array_values( array_unique( array_filter( $ids ) ) ), false, true ), $site );
+			}
+		}
+	}
+
+	/**
+	 * Plan for one network item (runs on its site). `pairs`: the addresses to change in the site's content.
 	 *
 	 * @param int $id Network item ID.
-	 * @return array{hubTitle: string, files: int, bytes: int, target: string, renamed: bool, postIds: list<int>, problems: list<string>, warnings: list<string>}
+	 * @return array{hubTitle: string, files: int, bytes: int, target: string, renamed: bool, pairs: array<string, string>, problems: list<string>, warnings: list<string>}
 	 */
 	private static function plan_one( int $id ): array {
 		$plan   = array(
@@ -201,7 +228,7 @@ final class Leave {
 			'bytes'    => 0,
 			'target'   => '',
 			'renamed'  => false,
-			'postIds'  => array(),
+			'pairs'    => array(),
 			'problems' => array(),
 			'warnings' => array(),
 		);
@@ -258,7 +285,7 @@ final class Leave {
 		$plan['bytes']   = array_sum( array_column( $present, 'bytes' ) );
 		$plan['target']  = self::relative( $target, $names[ $files[0]['name'] ] );
 		$plan['renamed'] = $names[ $files[0]['name'] ] !== $files[0]['name'];
-		$plan['postIds'] = self::posts_with( self::url_pairs( $item, $present, $names, $target ) );
+		$plan['pairs']   = self::url_pairs( $item, $present, $names, $target );
 		return $plan;
 	}
 
@@ -563,29 +590,129 @@ final class Leave {
 	 * @return array<string, string> From => to.
 	 */
 	private static function url_pairs( array $item, array $present, array $names, array $target ): array {
-		$plain = static fn( string $url ): string => (string) preg_replace( '#^https?:#i', '', $url );
 		$pairs = array();
 		foreach ( $present as $file ) {
-			$from = $plain( Hub::url( $item, $file['name'] ) );
-			$to   = $plain( $target['baseurl'] . '/' . self::relative( $target, $names[ $file['name'] ] ) );
+			$from = self::plain( Hub::url( $item, $file['name'] ) );
+			$to   = self::plain( $target['baseurl'] . '/' . self::relative( $target, $names[ $file['name'] ] ) );
 			if ( $from === $to ) {
 				continue;
 			}
-			$pairs[ $from ]                            = $to;
-			$pairs[ str_replace( '/', '\\/', $from ) ] = str_replace( '/', '\\/', $to );
+			$pairs[ $from ]                  = $to;
+			$pairs[ self::escaped( $from ) ] = self::escaped( $to );
 		}
 		uksort( $pairs, static fn( string $a, string $b ): int => strlen( $b ) <=> strlen( $a ) );
 		return $pairs;
 	}
 
 	/**
-	 * IDs of the current site's posts (not revisions) whose content contains one of the URLs.
+	 * How many of the current site's posts (not revisions) contain the URLs of each network item, and of any of them.
 	 *
-	 * @param array<string, string> $pairs From => to.
+	 * The table is read once for all items, SCAN posts at a time: the database finds the posts that name the uploads
+	 * folder of a hub, then PHP looks up the address at each place the folder appears. Every URL starts with its hub's
+	 * folder, so only the lengths these URLs have need to be tried there.
+	 *
+	 * @param array<int, array<string, string>> $pairs Network item ID => its URLs (from => to).
+	 * @return array{items: array<int, int>, posts: int} Posts per network item (left out when there are none), and posts
+	 *                                                   in all, each counted once.
+	 */
+	private static function posts_by_item( array $pairs ): array {
+		global $wpdb;
+		$result  = array(
+			'items' => array(),
+			'posts' => 0,
+		);
+		$owners  = array();
+		$lengths = array();
+		foreach ( $pairs as $id => $urls ) {
+			if ( array() === $urls ) {
+				continue;
+			}
+			$folder = self::plain( Hub::baseurl( Proxy::hub_site_of( $id ) ) ) . '/';
+			foreach ( array_keys( $urls ) as $url ) {
+				$start                               = str_starts_with( $url, $folder ) ? $folder : self::escaped( $folder );
+				$owners[ $url ][]                    = $id;
+				$lengths[ $start ][ strlen( $url ) ] = true;
+			}
+		}
+		if ( array() === $lengths ) {
+			return $result;
+		}
+		$likes = array_map( static fn( string $folder ): string => '%' . $wpdb->esc_like( $folder ) . '%', array_keys( $lengths ) );
+		$sql   = "SELECT ID, post_content FROM {$wpdb->posts} WHERE ID > %d AND post_type <> 'revision' AND ( " . implode( ' OR ', array_fill( 0, count( $likes ), 'post_content LIKE %s' ) ) . ' ) ORDER BY ID ASC LIMIT %d';
+		$last  = 0;
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Dry run, read only; $sql only holds fixed SQL and placeholders.
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, array( $last, ...$likes, self::SCAN ) ), ARRAY_A );
+			$full = count( $rows ) === self::SCAN;
+			foreach ( $rows as $row ) {
+				$last  = (int) $row['ID'];
+				$found = self::items_in( (string) $row['post_content'], $lengths, $owners );
+				foreach ( $found as $id ) {
+					$result['items'][ $id ] = ( $result['items'][ $id ] ?? 0 ) + 1;
+				}
+				$result['posts'] += array() === $found ? 0 : 1;
+			}
+		} while ( $full );
+		return $result;
+	}
+
+	/**
+	 * The network items whose URLs some content contains.
+	 *
+	 * @param string                          $content Content.
+	 * @param array<string, array<int, true>> $lengths Hub folder => lengths of the URLs in it (as keys).
+	 * @param array<string, list<int>>        $owners  URL => network items.
 	 * @return list<int>
 	 */
-	private static function posts_with( array $pairs ): array {
-		return array_keys( array_filter( self::matching( $pairs ), static fn( string $type ): bool => 'revision' !== $type ) );
+	private static function items_in( string $content, array $lengths, array $owners ): array {
+		$found = array();
+		foreach ( $lengths as $folder => $sizes ) {
+			$at = strpos( $content, $folder );
+			while ( false !== $at ) {
+				foreach ( array_keys( $sizes ) as $size ) {
+					foreach ( $owners[ substr( $content, $at, $size ) ] ?? array() as $id ) {
+						$found[ $id ] = true;
+					}
+				}
+				$at = strpos( $content, $folder, $at + strlen( $folder ) );
+			}
+		}
+		return array_keys( $found );
+	}
+
+	/**
+	 * What the plain URLs of one network item all start with: the hub's folder and the start of the file names. Ends
+	 * before any character that is not ASCII (a cut in the middle of one would not be valid text for the database).
+	 *
+	 * @param array<int, string> $urls URLs, plain and JSON-escaped.
+	 * @return string
+	 */
+	private static function common_start( array $urls ): string {
+		$plain = array_filter( $urls, static fn( string $url ): bool => ! str_contains( $url, '\\/' ) );
+		sort( $plain );
+		$first = (string) reset( $plain );
+		$start = substr( $first, 0, strspn( $first ^ (string) end( $plain ), "\0" ) );
+		return (string) preg_replace( '/[\x80-\xff].*$/s', '', $start );
+	}
+
+	/**
+	 * A URL without its scheme.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	private static function plain( string $url ): string {
+		return (string) preg_replace( '#^https?:#i', '', $url );
+	}
+
+	/**
+	 * A URL as JSON may store it (`\/`).
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	private static function escaped( string $url ): string {
+		return str_replace( '/', '\\/', $url );
 	}
 
 	/**
@@ -599,9 +726,12 @@ final class Leave {
 		if ( array() === $pairs ) {
 			return array();
 		}
-		// One pass over the table for all URLs of the item (each file has two: plain and JSON-escaped).
-		$likes = array_map( static fn( string $from ): string => '%' . $wpdb->esc_like( $from ) . '%', array_keys( $pairs ) );
-		$sql   = "SELECT ID, post_type FROM {$wpdb->posts} WHERE ( " . implode( ' OR ', array_fill( 0, count( $likes ), 'post_content LIKE %s' ) ) . ' )';
+		// One pass over the table for all URLs of the item (each file has two: plain and JSON-escaped). What they all
+		// start with comes first, so most posts are passed over after two comparisons, not two per file (their
+		// folder alone would not do: a site's whole library can be in one month's folder).
+		$start = self::common_start( array_keys( $pairs ) );
+		$likes = array_map( static fn( string $from ): string => '%' . $wpdb->esc_like( $from ) . '%', array( $start, self::escaped( $start ), ...array_keys( $pairs ) ) );
+		$sql   = "SELECT ID, post_type FROM {$wpdb->posts} WHERE ( post_content LIKE %s OR post_content LIKE %s ) AND ( " . implode( ' OR ', array_fill( 0, count( $pairs ), 'post_content LIKE %s' ) ) . ' )';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Migration; $sql only holds fixed SQL and placeholders.
 		$rows  = (array) $wpdb->get_results( $wpdb->prepare( $sql, $likes ), ARRAY_A );
 		$found = array();

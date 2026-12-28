@@ -146,6 +146,85 @@ class LeaveTest extends Anchors_TestCase {
 		$this->assertSame( array( self::$ar ), array_values( array_unique( array_column( $one['items'], 'site' ) ) ) );
 	}
 
+	/** Queries a function runs that contain some text. */
+	private function queries_with( string $text, callable $callback ): int {
+		$count = 0;
+		$watch = static function ( string $query ) use ( $text, &$count ): string {
+			$count += str_contains( $query, $text ) ? 1 : 0;
+			return $query;
+		};
+		add_filter( 'query', $watch );
+		$callback();
+		remove_filter( 'query', $watch );
+		return $count;
+	}
+
+	public function test_dry_run_reads_the_content_of_a_site_once_whatever_the_number_of_items(): void {
+		$hubs    = array( $this->hub_image(), $this->hub_image(), $this->hub_image() );
+		$proxies = array_map( fn( int $hub ): int => $this->proxy_on( self::$fr, $hub ), $hubs );
+		$this->post_using( self::$fr, $proxies[0] );
+		switch_to_blog( self::$fr );
+		// Two items in one post, one of them as JSON stores addresses; a revision and a text that only looks alike.
+		$urls = array_map( 'wp_get_attachment_url', $proxies );
+		$both = self::factory()->post->create( array( 'post_content' => wp_slash( '<img src="' . $urls[0] . '"> {"url":"' . str_replace( '/', '\\/', $urls[1] ) . '"}' ) ) );
+		self::factory()->post->create( array( 'post_content' => dirname( $urls[2] ) . '/another.jpg' ) );
+		$this->assertIsInt( wp_save_post_revision( $both ) );
+		restore_current_blog();
+		$this->as_super_admin();
+
+		$plan  = array();
+		$scans = $this->queries_with(
+			'post_content LIKE',
+			static function () use ( &$plan ): void {
+				$plan = Leave::plan( self::$fr );
+			}
+		);
+		$this->assertSame( 1, $scans );
+		$this->assertSame( 0, $this->queries_with( 'REGEXP', static fn() => Leave::plan( self::$fr ) ), 'No use counts: the dry run does not show them.' );
+		$posts = array_column( $plan['items'], 'posts', 'id' );
+		$this->assertSame( array( 2, 1, 0 ), array_map( static fn( int $id ): int => $posts[ $id ], $proxies ) );
+		$this->assertSame( 2, $plan['summary']['posts'], 'A post with two items counts once.' );
+	}
+
+	public function test_dry_run_counts_more_posts_than_it_reads_at_a_time(): void {
+		global $wpdb;
+		$proxy = $this->proxy_on( self::$fr, $this->hub_image() );
+		switch_to_blog( self::$fr );
+		$url = (string) wp_get_attachment_url( $proxy );
+		for ( $i = 0; $i < 201; $i++ ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Rolled back with the test; faster than 201 wp_insert_post() calls.
+			$wpdb->insert(
+				$wpdb->posts,
+				array(
+					'post_content' => '<img src="' . $url . '">',
+					'post_type'    => 'post',
+					'post_status'  => 'publish',
+				)
+			);
+		}
+		restore_current_blog();
+		$this->as_super_admin();
+		$plan = Leave::plan( self::$fr );
+		$this->assertSame( 201, $plan['items'][0]['posts'] );
+		$this->assertSame( 201, $plan['summary']['posts'] );
+	}
+
+	public function test_conversion_reads_the_content_once_per_item(): void {
+		$proxy = $this->proxy_on( self::$fr, $this->hub_image() );
+		$this->post_using( self::$fr, $proxy );
+		$this->as_super_admin();
+		$results = array();
+		$scans   = $this->queries_with(
+			'post_content LIKE',
+			static function () use ( $proxy, &$results ): void {
+				$results = Leave::convert( self::$fr, array( $proxy ) );
+			}
+		);
+		$this->assertTrue( $results[0]['ok'], $results[0]['message'] );
+		$this->assertSame( 1, $results[0]['posts'] );
+		$this->assertSame( 1, $scans );
+	}
+
 	public function test_when_the_database_refuses_the_content_change_nothing_changes(): void {
 		global $wpdb;
 		$hub   = $this->hub_image();

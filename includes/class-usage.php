@@ -41,6 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Usage report.
  *
  * @phpstan-type ProxyRow array{key: string, site: int, siteName: string, id: int, title: string, status: string, hub: int, hubSite: int, hubKey: string, hubName: string, hubTitle: string, overridden: list<string>, uses: int, notes: list<string>, editUrl: string, libraryUrl: string}
+ * @phpstan-type HeldRow array{id: int, title: string, status: string, hub: int}
  * @phpstan-type SiteRef array{id: int, name: string, url: string}
  * @phpstan-type ItemRow array{key: string, site: int, siteName: string, id: int, title: string, file: string, thumb: string, mime: string, missing: bool, shared: bool, listable: bool, sites: list<SiteRef>, proxies: int, changed: int, unused: int, duplicates: int, recorded: list<int>, inSync: bool, status: string, notes: list<string>, editUrl: string}
  */
@@ -261,35 +262,64 @@ final class Usage {
 	}
 
 	/**
-	 * The network items of one site (any status, oldest first).
+	 * The network items the current site holds (any status, oldest first), as stored: no use counts, no notes. Their
+	 * meta is loaded in one query.
+	 *
+	 * @return list<HeldRow>
+	 */
+	public static function held_items(): array {
+		global $wpdb;
+		// Every attachment with the hub meta, whatever its status (a trashed one still holds the hub item).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Network admin report, read only, must see every status.
+		$found = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT p.ID, p.post_title, p.post_status, m.meta_value AS hub FROM {$wpdb->posts} AS p INNER JOIN {$wpdb->postmeta} AS m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_type = 'attachment' ORDER BY p.ID ASC",
+				Proxy::HUB_META
+			),
+			ARRAY_A
+		);
+		$rows  = array();
+		foreach ( (array) $found as $row ) {
+			$rows[] = array(
+				'id'     => (int) $row['ID'],
+				'title'  => (string) $row['post_title'],
+				'status' => (string) $row['post_status'],
+				'hub'    => max( 0, (int) $row['hub'] ),
+			);
+		}
+		update_meta_cache( 'post', array_column( $rows, 'id' ) );
+		return $rows;
+	}
+
+	/**
+	 * Name of a site in the network admin lists (its address when it has no name).
+	 *
+	 * @param int $site_id Site ID.
+	 * @return string
+	 */
+	public static function site_name( int $site_id ): string {
+		$site = get_site( $site_id );
+		return $site instanceof \WP_Site && '' !== (string) $site->blogname ? (string) $site->blogname : Hub::site_label( $site_id );
+	}
+
+	/**
+	 * The network items of one site (any status, oldest first), with their use counts and notes.
 	 *
 	 * @param int $site_id Site ID.
 	 * @return list<ProxyRow>
 	 */
 	public static function site_proxies( int $site_id ): array {
-		global $wpdb;
 		switch_to_blog( $site_id );
 		try {
-			// Every attachment with the hub meta, whatever its status (a trashed one still holds the hub item).
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Network admin report, read only, must see every status.
-			$found = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT p.ID, p.post_title, p.post_status, m.meta_value AS hub FROM {$wpdb->posts} AS p INNER JOIN {$wpdb->postmeta} AS m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_type = 'attachment' ORDER BY p.ID ASC",
-					Proxy::HUB_META
-				),
-				ARRAY_A
-			);
-			if ( ! is_array( $found ) || array() === $found ) {
+			$found = self::held_items();
+			if ( array() === $found ) {
 				return array();
 			}
-			$ids = array_values( array_map( static fn( array $row ): int => (int) $row['ID'], $found ) );
-			update_meta_cache( 'post', $ids );
-			$uses = self::references( $ids );
-			$site = get_site( $site_id );
-			$name = $site instanceof \WP_Site && '' !== (string) $site->blogname ? (string) $site->blogname : Hub::site_label( $site_id );
+			$uses = self::references( array_column( $found, 'id' ) );
+			$name = self::site_name( $site_id );
 			$rows = array();
 			foreach ( $found as $row ) {
-				$id         = (int) $row['ID'];
+				$id         = $row['id'];
 				$hub_site   = Proxy::hub_site_of( $id );
 				$overridden = Proxy::overridden( $id );
 				$notes      = array();
@@ -299,7 +329,7 @@ final class Usage {
 				if ( 0 === ( $uses[ $id ] ?? 0 ) ) {
 					$notes[] = 'unused';
 				}
-				if ( 'trash' === $row['post_status'] ) {
+				if ( 'trash' === $row['status'] ) {
 					$notes[] = 'trash';
 				}
 				$rows[] = array(
@@ -307,11 +337,11 @@ final class Usage {
 					'site'       => $site_id,
 					'siteName'   => $name,
 					'id'         => $id,
-					'title'      => (string) $row['post_title'],
-					'status'     => (string) $row['post_status'],
-					'hub'        => max( 0, (int) $row['hub'] ),
+					'title'      => $row['title'],
+					'status'     => $row['status'],
+					'hub'        => $row['hub'],
 					'hubSite'    => $hub_site,
-					'hubKey'     => $hub_site . ':' . max( 0, (int) $row['hub'] ),
+					'hubKey'     => $hub_site . ':' . $row['hub'],
 					'hubName'    => '',
 					'hubTitle'   => '',
 					'overridden' => $overridden,
@@ -560,8 +590,7 @@ final class Usage {
 	 */
 	private static function items( int $hub_id, array $proxy_hubs, array $by_hub ): array {
 		global $wpdb;
-		$hub_site = get_site( $hub_id );
-		$hub_name = $hub_site instanceof \WP_Site && '' !== (string) $hub_site->blogname ? (string) $hub_site->blogname : Hub::site_label( $hub_id );
+		$hub_name = self::site_name( $hub_id );
 		return Hub::on_hub(
 			static function () use ( $wpdb, $hub_id, $hub_name, $proxy_hubs, $by_hub ): array {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Network admin report, read only.

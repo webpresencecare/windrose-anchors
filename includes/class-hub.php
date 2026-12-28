@@ -394,7 +394,11 @@ final class Hub {
 
 	/**
 	 * The sites that use media items of a site, from its usage records. A record naming a site that no longer exists
-	 * (deleted before 0.5.1, which forgot it on former hubs) does not count, or it would block the site for good.
+	 * does not count, or it would block the site for good: before 0.5.1, deleting a site left its ID in the records of
+	 * former hubs.
+	 *
+	 * Asked for each row of core's Sites screen (`delete_site`), and again when a site is deleted. Nothing is kept here:
+	 * core caches the query and the meta, and forgets them when a post or its meta changes.
 	 *
 	 * @param int $site Site ID.
 	 * @return list<int>
@@ -408,7 +412,7 @@ final class Hub {
 						'post_status' => 'any',
 						'fields'      => 'ids',
 						'numberposts' => -1,
-						'meta_key'    => self::USAGE, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Only when a hub stops being one or a site is deleted.
+						'meta_key'    => self::USAGE, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Network admin only (Sites screens, deleting a site); core caches the query.
 					)
 				);
 				$ids = array_map( 'intval', $ids );

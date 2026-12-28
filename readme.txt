@@ -4,7 +4,7 @@ Tags: multisite, media library, network media, shared media
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.6.10
+Stable tag: 0.6.11
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,6 +57,11 @@ Uninstalling removes the list of allowed sites and the media hub settings. It ke
 Yes. I write the Windrose plugins and themes with Claude Code, Anthropic's AI coding assistant: I design each feature, test it on real sites and review every release, and every commit written with Claude says so. Independent reviews are welcome on GitHub.
 
 == Changelog ==
+
+= 0.6.11 =
+* Leave safely: the dry run reads the content of each site once, not once per network item, and no longer counts uses it does not show. On a network with many network items it takes seconds instead of minutes.
+* Leave safely: converting reads the content once per network item instead of twice, and passes over the posts that do not concern it much faster.
+* No change in what is converted.
 
 = 0.6.10 =
 * Translations: every hint for translators describes its own text. No change in behavior.
